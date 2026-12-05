@@ -204,27 +204,46 @@
     };
 
     document.getElementById('mHomeBtn')?.addEventListener('click', goHome);
+    try {
+        const savedTheme = window.localStorage?.getItem('documorph_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+    } catch {}
     document.getElementById('mBtnTheme')?.addEventListener('click', () => {
         const root = document.documentElement;
-        root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', nextTheme);
+        try { window.localStorage?.setItem('documorph_theme', nextTheme); } catch {}
     });
 
-    // Filtros de categoría
+    // Filtros de categoría y búsqueda rápida
+    let activeFilter = 'all';
+    function applyCatalogFilters() {
+        const query = (document.getElementById('mToolSearch')?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+        document.querySelectorAll('#mToolsGrid .m-card').forEach(card => {
+            const cats = (card.getAttribute('data-cat') || '').split(' ');
+            const matchesCat = activeFilter === 'all' || cats.includes(activeFilter);
+            const haystack = `${card.textContent || ''} ${card.getAttribute('data-tool') || ''}`.toLowerCase();
+            const matchesSearch = !query || haystack.includes(query);
+            const show = matchesCat && matchesSearch;
+            card.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+        const emptyEl = document.getElementById('mToolsEmpty');
+        if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
     document.querySelectorAll('#mFilters .m-filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
             document.querySelectorAll('#mFilters .m-filter-pill').forEach(p => p.classList.remove('active'));
             pill.classList.add('active');
-            const filter = pill.getAttribute('data-filter');
-            document.querySelectorAll('#mToolsGrid .m-card').forEach(card => {
-                if (filter === 'all') {
-                    card.style.display = '';
-                } else {
-                    const cats = (card.getAttribute('data-cat') || '').split(' ');
-                    card.style.display = cats.includes(filter) ? '' : 'none';
-                }
-            });
+            activeFilter = pill.getAttribute('data-filter') || 'all';
+            applyCatalogFilters();
         });
     });
+    document.getElementById('mToolSearch')?.addEventListener('input', applyCatalogFilters);
 
     // Actualizaciones automáticas
     function isNewerSemver(latest, current) {
