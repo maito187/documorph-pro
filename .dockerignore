@@ -1,0 +1,18 @@
+uploads/*
+!uploads/.gitkeep
+converted_files/*
+!converted_files/.gitkeep
+__pycache__
+*.py[cod]
+.git
+.gitignore
+.env
+.venv
+venv
+
+# Material de trabajo y datos privados
+scratch/
+work/
+outputs/
+.pytest_cache/
+*.log

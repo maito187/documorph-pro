@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DocuMorph Pro Mobile</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="m-header">
+        <div class="m-brand" id="mHomeBtn">
+            <div class="m-logo">D</div>
+            <div>
+                <div class="m-title">DocuMorph <span>PRO</span></div>
+                <div class="m-sub">Offline Android · v2.0.0</div>
+            </div>
+        </div>
+        <div class="m-header-actions">
+            <button type="button" class="m-icon-btn" id="mBtnUpdate" title="Buscar actualizaciones">↻</button>
+            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema">◐</button>
+        </div>
+    </header>
+
+    <main class="m-main">
+        <!-- Catálogo principal -->
+        <section id="mCatalog">
+            <div class="m-hero">
+                <span class="m-pill">100% sin conexión en tu teléfono</span>
+                <h1>Tus PDF e imágenes, listos en segundos</h1>
+                <p>Procesa documentos de forma privada en tu dispositivo sin subir archivos a internet.</p>
+            </div>
+
+            <div class="m-grid">
+                <button type="button" class="m-card" data-tool="pdf-to-word">
+                    <span class="m-tag">Word</span>
+                    <strong>PDF a Word (.docx)</strong>
+                    <small>Texto editable o réplica visual de páginas.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="merge">
+                    <span class="m-tag red">PDF</span>
+                    <strong>Unir PDF</strong>
+                    <small>Combina 2 o más PDF en el orden que elijas.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="split">
+                    <span class="m-tag orange">PDF</span>
+                    <strong>Dividir PDF</strong>
+                    <small>Extrae páginas o separa cada página en ZIP.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="compress">
+                    <span class="m-tag green">Peso</span>
+                    <strong>Comprimir PDF</strong>
+                    <small>Reduce tamaño para enviar por WhatsApp.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="images-to-pdf">
+                    <span class="m-tag amber">Fotos</span>
+                    <strong>Imágenes a PDF</strong>
+                    <small>Une fotos de la galería en un único PDF.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="pdf-to-images">
+                    <span class="m-tag cyan">JPG/PNG</span>
+                    <strong>PDF a Imágenes</strong>
+                    <small>Exporta páginas del PDF a PNG o JPG.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="image-studio">
+                    <span class="m-tag purple">Imagen</span>
+                    <strong>Imagen / Quitar Fondo</strong>
+                    <small>Convierte JPG/PNG/WebP/ICO o quita fondo.</small>
+                </button>
+                <button type="button" class="m-card" data-tool="lan-server">
+                    <span class="m-tag slate">Wi-Fi</span>
+                    <strong>Conectar a PC (LAN)</strong>
+                    <small>Abre tu servidor DocuMorph Pro de escritorio.</small>
+                </button>
+            </div>
+        </section>
+
+        <!-- Área de herramienta activa -->
+        <section id="mWorkspace" style="display: none;"></section>
+    </main>
+
+    <div class="m-toast" id="mToast" aria-live="polite"></div>
+
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script src="vendor/jszip.min.js"></script>
+    <script src="vendor/pdf.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

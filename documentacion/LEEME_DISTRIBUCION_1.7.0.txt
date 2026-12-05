@@ -1,0 +1,100 @@
+DOCUMORPH PRO 1.7.0
+GUÍA DE INSTALACIÓN Y USO
+
+1. ¿QUÉ ARCHIVO DEBO USAR?
+
+OPCIÓN RECOMENDADA: INSTALADOR
+Archivo: Instalar_DocuMorph_Pro_1.7.0.exe
+
+Usa el instalador para la mayoría de las computadoras. Coloca la aplicación en
+Windows, crea los accesos directos y permite desinstalarla desde Configuración.
+
+Pasos:
+1. Haz doble clic en Instalar_DocuMorph_Pro_1.7.0.exe.
+2. Sigue los pasos que aparecen en pantalla.
+3. Abre DocuMorph Pro desde el acceso directo del escritorio o el menú Inicio.
+
+OPCIÓN PORTABLE
+Archivo: DocuMorphPro_1.7.0_Portable.zip
+
+La versión portable funciona sin instalación y se puede guardar en una carpeta
+o memoria USB.
+
+Pasos:
+1. Extrae TODO el contenido del archivo ZIP a una carpeta normal.
+2. Abre la carpeta extraída.
+3. Haz doble clic en DocuMorphPro.exe.
+
+No ejecutes el programa directamente dentro del ZIP. Tampoco separes
+DocuMorphPro.exe de la carpeta _internal: ambos forman parte de la aplicación.
+
+2. DIFERENCIA ENTRE INSTALADOR Y PORTABLE
+
+- Instalador: recomendado para uso diario; crea accesos directos y aparece en
+  la lista de aplicaciones instaladas de Windows.
+- Portable: no se instala; debes conservar y mover la carpeta completa. Para
+  quitarla, cierra la aplicación y elimina esa carpeta.
+
+Las dos versiones ofrecen las mismas funciones.
+
+3. NOVEDAD: MP3 CON CARÁTULA
+
+En Video y música puedes pegar un enlace público de YouTube y elegir Audio MP3.
+DocuMorph Pro crea un archivo a 192 kbps con:
+
+- Carátula cuadrada JPEG de 1000 x 1000 píxeles.
+- Título del video.
+- Artista o autor disponible.
+- Otros datos de identificación cuando la fuente los proporciona.
+
+La miniatura del video se adapta para que se vea bien como portada. Si la fuente
+no entrega una imagen válida, la aplicación crea una carátula propia. La portada
+queda guardada dentro del MP3 y se muestra en reproductores compatibles.
+
+4. FORMATOS Y FUENTES ADMITIDAS
+
+Video y música:
+- YouTube público: video MP4 o audio MP3 con carátula.
+- TikTok público: video MP4; usa una fuente sin marca de agua cuando TikTok la
+  ofrece. No borra una marca que ya esté integrada en la imagen.
+- Instagram público: reels y publicaciones con un solo video, guardados en MP4.
+- Facebook público: videos, reels, Watch, enlaces compartidos de video y
+  fb.watch, guardados en MP4.
+
+Documentos e imágenes:
+- Une y edita archivos PDF.
+- Convierte PDF digital a Word DOCX o conserva sus páginas como imágenes.
+- Convierte imágenes PNG, JPG/JPEG, WebP, BMP e ICO.
+- Crea iconos ICO y ofrece herramientas para quitar fondos de imágenes.
+- Puede entregar varios resultados reunidos en un archivo ZIP.
+
+5. REQUISITOS
+
+- Windows 10 u 11 de 64 bits.
+- Espacio disponible y permiso para escribir en la carpeta de la aplicación.
+- Conexión a Internet para descargar videos o música.
+
+Las herramientas locales de PDF e imágenes no necesitan Internet. El instalador
+y el paquete portable ya incluyen los componentes necesarios; no hace falta
+instalar Python ni FFmpeg por separado.
+
+6. USO RESPONSABLE
+
+Descarga y procesa únicamente contenido propio o contenido para el que tengas
+permiso. Respeta los derechos de autor, la privacidad y las condiciones de cada
+plataforma. DocuMorph Pro está pensado para copias personales y trabajos
+autorizados; no concede derechos sobre el material descargado.
+
+Solo se admiten enlaces públicos accesibles sin iniciar sesión. No se admiten
+listas de reproducción, transmisiones en directo, contenido privado ni contenido
+protegido. Las plataformas pueden cambiar o bloquear una descarga aunque el
+enlace sea público.
+
+7. DESINSTALACIÓN
+
+Si usaste el instalador, abre Configuración de Windows > Aplicaciones >
+Aplicaciones instaladas, busca DocuMorph Pro y selecciona Desinstalar.
+
+Si usaste la versión portable, cierra DocuMorph Pro y elimina la carpeta que
+extrajiste. Guarda antes en otra ubicación cualquier resultado que quieras
+conservar.

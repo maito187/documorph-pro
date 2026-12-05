@@ -1,0 +1,40 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv
+venv/
+ENV/
+build/
+dist/
+artifacts/
+
+# Herramientas binarias locales pesadas (se descargan o enlazan al compilar)
+tools/node.exe
+.tools/
+
+# Directorios de trabajo dinámicos
+uploads/*
+!uploads/.gitkeep
+converted_files/*
+!converted_files/.gitkeep
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Archivos del sistema operativo y logs
+.DS_Store
+Thumbs.db
+scratch/
+work/
+outputs/
+.pytest_cache/
+*.log

@@ -1,0 +1,367 @@
+/* ============================================================
+   DocuMorph Pro 2.0 - Nuevas Herramientas PDF & Mejoras Móviles
+   ============================================================ */
+
+.btn-header-update {
+    gap: 6px;
+    font-size: 0.8rem;
+}
+
+.btn-header-update.has-update {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+}
+
+[data-theme="dark"] .btn-header-update.has-update {
+    color: #6ee7b7;
+}
+
+.update-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    display: none;
+}
+
+.btn-header-update.has-update .update-status-dot {
+    display: inline-block;
+    animation: pulse-dot 1.8s infinite;
+}
+
+/* Sub-navegador de herramientas PDF rápidas */
+.pdf-tools-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 6px;
+    border-radius: 28px;
+}
+
+.pdf-tool-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.pdf-tool-tab:hover {
+    color: var(--text-primary);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.pdf-tool-tab.active {
+    background: var(--text-primary);
+    color: var(--text-inverted);
+}
+
+/* Tarjeta de opciones dentro del panel */
+.tool-option-cards {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.tool-option-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.tool-option-card:hover {
+    border-color: var(--border-accent);
+}
+
+.tool-option-card.active {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.tool-option-card input[type="radio"] {
+    margin-top: 3px;
+    accent-color: #6366f1;
+}
+
+.tool-option-card strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.tool-option-card small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+/* Vista previa de PDF cargado / lista de imágenes para PDF */
+.pt-doc-preview-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface-elevated);
+}
+
+.pt-doc-thumb {
+    width: 82px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    flex-shrink: 0;
+}
+
+.pt-doc-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.pt-doc-meta h3 {
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.pt-doc-meta p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 2px 0;
+}
+
+.pt-images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.pt-img-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+}
+
+.pt-img-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--bg-input);
+}
+
+.pt-img-name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pt-img-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.pt-img-btn {
+    flex: 1;
+    min-height: 32px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.pt-img-btn:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--border-accent);
+}
+
+.pt-img-btn.danger:hover {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.pt-savings-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+    margin-top: 6px;
+}
+
+[data-theme="dark"] .pt-savings-badge {
+    color: #6ee7b7;
+}
+
+.pt-field-row {
+    margin-top: 14px;
+}
+
+.pt-field-row label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.pt-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+/* Modal de actualización (estilo NexusDesk) */
+.update-modal-card {
+    max-width: 460px;
+    text-align: left;
+}
+
+.update-modal-card h3 {
+    margin-bottom: 8px;
+}
+
+.update-version-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    margin: 12px 0;
+    font-size: 0.86rem;
+}
+
+.update-modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.update-modal-actions .btn-primary,
+.update-modal-actions .btn-secondary {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+}
+
+/* ============================================================
+   Responsividad mejorada para teléfonos y pantallas pequeñas
+   ============================================================ */
+@media (max-width: 960px) {
+    .studio-workspace {
+        grid-template-columns: 1fr !important;
+    }
+
+    .header-container {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+    }
+
+    .header-nav {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .header-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .btn-header-update span.update-label {
+        display: none;
+    }
+
+    .converter-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .pdf-tools-switcher,
+    .image-tool-switcher {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    .pt-doc-preview-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .category-filters {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-pill {
+        flex-shrink: 0;
+        min-height: 38px;
+    }
+
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+}

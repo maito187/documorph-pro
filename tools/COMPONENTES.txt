@@ -1,0 +1,8 @@
+Componentes redistribuidos de DocuMorph Pro 1.5.0
+Node.js 24.19.0: https://nodejs.org/ y https://github.com/nodejs/node/tree/v24.19.0 (licencia en NODE-LICENSE.txt).
+yt-dlp 2026.8.19: https://github.com/yt-dlp/yt-dlp (licencia en YTDLP-LICENSE.txt).
+yt-dlp-ejs 0.8.0: https://github.com/yt-dlp/ejs (licencia en EJS-LICENSE.txt).
+imageio-ffmpeg 0.6.0: https://github.com/imageio/imageio-ffmpeg/tree/v0.6.0 (licencia en IMAGEIO-FFMPEG-LICENSE.txt).
+FFmpeg 7.1 (GPLv3), compilación estática Windows: identificación y configuración completas en FFMPEG-BUILD.txt; licencia en FFMPEG-GPL-3.0.txt.
+Binario redistribuido desde la rueda oficial imageio-ffmpeg 0.6.0. Fuentes de FFmpeg: https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz y archivos de compilación/dependencias de imageio: https://github.com/imageio/imageio-binaries/tree/master/ffmpeg .
+Se conservan las licencias de los demás paquetes en los metadatos incluidos en _internal.
