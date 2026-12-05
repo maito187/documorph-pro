@@ -3,7 +3,7 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$Version,
 
-    [string]$Message = "Actualizacion de DocuMorph Pro"
+    [string]$Message = "Actualizacion de Kiroku"
 )
 
 $ErrorActionPreference = "Stop"
@@ -94,7 +94,7 @@ try {
         Pop-Location
     }
 
-    $apkOut = Join-Path $Root "artifacts\DocuMorphPro-Android.apk"
+    $apkOut = Join-Path $Root "artifacts\Kiroku-Android.apk"
     Copy-Item (Join-Path $Root "android\app\build\outputs\apk\release\app-release.apk") $apkOut -Force
     & "$AndroidHome\build-tools\34.0.0\apksigner.bat" verify $apkOut
     if ($LASTEXITCODE -ne 0) { throw "apksigner verify fallo." }
@@ -122,13 +122,13 @@ try {
 - ``python -m unittest discover -s tests -v`` $ChEmDash pruebas unitarias y de API aprobadas.
 - ``python -m tests.check_pdf`` $ChEmDash comprobaciones funcionales aprobadas.
 - ``PyInstaller`` + ``Inno Setup 6`` $ChEmDash **``DocuMorphPro-Setup.exe`` (``$setupMiB``)**.
-- ``Gradle 8.7`` + ``apksigner verify`` $ChEmDash **``DocuMorphPro-Android.apk`` (``$apkMiB``, firma v2)**.
+- ``Gradle 8.7`` + ``apksigner verify`` $ChEmDash **``Kiroku-Android.apk`` (``$apkMiB``, firma v2)**.
 - **SHA-256 (``DocuMorphPro-Setup.exe``):** ``$setupHash``
-- **SHA-256 (``DocuMorphPro-Android.apk``):** ``$apkHash``
+- **SHA-256 (``Kiroku-Android.apk``):** ``$apkHash``
 "@
     $notesFile = Join-Path $env:TEMP "dm_release_$Version.md"
     [System.IO.File]::WriteAllText($notesFile, $notes, $Utf8NoBom)
-    gh release create "v$Version" $setupOut $apkOut --title "DocuMorph Pro v$Version" --notes-file $notesFile
+    gh release create "v$Version" $setupOut $apkOut --title "Kiroku v$Version" --notes-file $notesFile
     Remove-Item $notesFile -Force
 
     Write-Host "Release v$Version publicado correctamente en GitHub." -ForegroundColor Green

@@ -6,18 +6,13 @@
 2. Abre **DocuMorph Pro**. La app inicia un servidor local en `127.0.0.1` y abre la ventana nativa.
 3. Si deseas comprobar si hay una versión nueva en GitHub, pulsa el botón de versión (`v2.0.0`) en la barra superior.
 
-## 2. Android (Teléfono)
+## 2. Android (Teléfono · Kiroku)
 
-1. Descarga `DocuMorphPro-Android.apk` desde Releases e instálalo en tu teléfono.
-2. En la pantalla principal puedes usar de inmediato las herramientas **sin conexión** en tu dispositivo:
-   - Unir PDF
-   - Dividir / extraer páginas de PDF
-   - Comprimir / optimizar PDF
-   - Imágenes (JPG/PNG/WebP) a PDF
-   - PDF a imágenes PNG/JPG
-   - PDF a Word (.docx)
-   - Conversión de imágenes y eliminación simple de fondo
-3. Desde la pestaña **Servidor LAN / Remoto**, opcionalmente puedes conectar el teléfono a la dirección IP de tu PC ejecutando DocuMorph Pro (ej. `http://192.168.1.50:8000`) para aprovechar `pdf2docx` de escritorio y descarga de video/MP3.
+1. Descarga `Kiroku-Android.apk` desde Releases e instálalo en tu teléfono.
+2. Funciona de manera autónoma en tu dispositivo sin servidor PC:
+   - **Sin conexión:** PDF a Word, **OCR local offline (Español/Inglés)**, Unir, Dividir, Editar PDF (zoom, trazos, firma, rotación y reordenamiento), Comprimir PDF, PDF ↔ Imágenes, Redimensionar/Recortar, `.ICO`, conversor de formatos y Quitar Fondo por color.
+   - **Con Internet directo en el teléfono:** Descargas MP4/MP3 en segundo plano (YouTube, TikTok, Instagram y Facebook públicos).
+3. Los archivos guardados quedan disponibles en **Archivos** (`Descargas/Kiroku`) listos para abrir o compartir.
 
 ## 3. Herramientas principales
 

@@ -11,7 +11,7 @@
         <div class="m-brand" id="mHomeBtn" role="button" tabindex="0" aria-label="Ir al inicio">
             <div class="m-logo"><img src="logo.png" alt="Kiroku"></div>
             <div>
-                <div class="m-title">Kiroku <span>PRO</span></div>
+                <div class="m-title">Kiroku</div>
             </div>
         </div>
         <div class="m-header-actions">
@@ -59,92 +59,114 @@
             </div>
 
             <div class="m-filters" id="mFilters" role="tablist" aria-label="Filtrar herramientas">
-                <button type="button" class="m-filter-pill active" data-filter="all">
+                <button type="button" class="m-filter-pill active" data-filter="all" role="tab" aria-selected="true">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                     <span>Todas</span>
                 </button>
-                <button type="button" class="m-filter-pill" data-filter="pdf">
+                <button type="button" class="m-filter-pill" data-filter="pdf" role="tab" aria-selected="false">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    <span>PDF y Word</span>
+                    <span>PDF</span>
                 </button>
-                <button type="button" class="m-filter-pill" data-filter="imagenes">
+                <button type="button" class="m-filter-pill" data-filter="word-ocr" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                    <span>Word y OCR</span>
+                </button>
+                <button type="button" class="m-filter-pill" data-filter="imagenes" role="tab" aria-selected="false">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     <span>Imágenes</span>
                 </button>
-                <button type="button" class="m-filter-pill" data-filter="media">
+                <button type="button" class="m-filter-pill" data-filter="media" role="tab" aria-selected="false">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                    <span>Video y música</span>
+                    <span>Multimedia</span>
                 </button>
             </div>
 
             <div class="m-grid" id="mToolsGrid">
-                <button type="button" class="m-card theme-blue" data-tool="pdf-to-word" data-cat="pdf">
+                <button type="button" class="m-card theme-blue" data-tool="pdf-to-word" data-cat="pdf word-ocr">
                     <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag">Word</span>
+                        <div class="m-tag-row"><span class="m-tag">Word / OCR</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>PDF a Word (.docx)</strong>
-                        <small>Texto editable o réplica visual de páginas.</small>
+                        <small>Texto editable, réplica visual u OCR local en español/inglés.</small>
+                    </div>
+                    <span class="m-card-arrow" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="m-card theme-purple" data-tool="ocr" data-cat="word-ocr">
+                    <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><path d="M9 8h6"/><path d="M9 16h6"/></svg></span>
+                    <div class="m-card-body">
+                        <div class="m-tag-row"><span class="m-tag purple">OCR local</span><span class="m-net-pill offline">Sin red</span></div>
+                        <strong>OCR a Texto / Word</strong>
+                        <small>Reconoce texto en PDF escaneados y fotos sin Internet.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-red" data-tool="merge" data-cat="pdf">
                     <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="12" rx="2"/><rect x="11" y="8" width="10" height="12" rx="2"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag red">PDF</span>
+                        <div class="m-tag-row"><span class="m-tag red">PDF</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Unir PDF</strong>
-                        <small>Combina de 2 a 20 PDF en el orden que elijas.</small>
+                        <small>Combina varios PDF y reorganiza su orden antes de guardar.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-orange" data-tool="split" data-cat="pdf">
                     <span class="m-card-ico orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag orange">PDF</span>
+                        <div class="m-tag-row"><span class="m-tag orange">PDF</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Dividir PDF</strong>
-                        <small>Extrae rangos o separa cada página en ZIP.</small>
+                        <small>Extrae rangos o separa páginas individuales en ZIP.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-purple" data-tool="edit-pdf" data-cat="pdf">
                     <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag purple">Editor</span>
+                        <div class="m-tag-row"><span class="m-tag purple">Editor</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Editar PDF</strong>
-                        <small>Añade texto, dibuja, firma, gira o borra páginas.</small>
+                        <small>Zoom, texto, firma, dibujo, rotar, reordenar y borrar páginas.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-green" data-tool="compress" data-cat="pdf">
                     <span class="m-card-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag green">Peso</span>
+                        <div class="m-tag-row"><span class="m-tag green">Peso</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Comprimir PDF</strong>
-                        <small>Reduce el peso del PDF para enviar fácil.</small>
+                        <small>Optimización ligera con texto o compresión visual fuerte.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-cyan" data-tool="pdf-to-images" data-cat="pdf imagenes">
                     <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag cyan">JPG/PNG</span>
+                        <div class="m-tag-row"><span class="m-tag cyan">JPG/PNG</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>PDF a JPG / PNG</strong>
-                        <small>Exporta cada página del PDF a PNG o JPG.</small>
+                        <small>Exporta páginas de tu PDF a imágenes PNG o JPG.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-amber" data-tool="images-to-pdf" data-cat="pdf imagenes">
                     <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V5a2 2 0 0 1 2-2h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 14l2.5-2.5L13 14l3-3 2 3"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag amber">Fotos</span>
+                        <div class="m-tag-row"><span class="m-tag amber">Fotos</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Imágenes a PDF</strong>
-                        <small>Une fotos de la galería en un único PDF.</small>
+                        <small>Une fotos de la galería en un único documento PDF.</small>
+                    </div>
+                    <span class="m-card-arrow" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="m-card theme-green" data-tool="image-resize" data-cat="imagenes">
+                    <span class="m-card-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span>
+                    <div class="m-card-body">
+                        <div class="m-tag-row"><span class="m-tag green">Tamaño</span><span class="m-net-pill offline">Sin red</span></div>
+                        <strong>Redimensionar y Recortar</strong>
+                        <small>Cambia resolución, recorta y comprime con vista previa.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-blue" data-tool="image-ico" data-cat="imagenes">
                     <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag">Icono</span>
+                        <div class="m-tag-row"><span class="m-tag">Icono</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>Imagen a .ICO</strong>
                         <small>Crea iconos Windows multi-resolución (16–256px).</small>
                     </div>
@@ -153,54 +175,54 @@
                 <button type="button" class="m-card theme-amber" data-tool="image-format" data-cat="imagenes">
                     <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag amber">Formato</span>
+                        <div class="m-tag-row"><span class="m-tag amber">Formato</span><span class="m-net-pill offline">Sin red</span></div>
                         <strong>JPG a PNG / WebP</strong>
-                        <small>Convierte entre PNG, JPG, WebP y BMP.</small>
+                        <small>Convierte entre PNG, JPG, WebP y BMP respetando orientación.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-purple" data-tool="remove-bg" data-cat="imagenes">
                     <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag purple">Alpha</span>
-                        <strong>Quitar Fondo</strong>
-                        <small>Toca el color a borrar y genera PNG transparente.</small>
+                        <div class="m-tag-row"><span class="m-tag purple">Alpha</span><span class="m-net-pill offline">Sin red</span></div>
+                        <strong>Quitar Fondo por Color</strong>
+                        <small>Toca un color sólido/uniforme y genera PNG transparente.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-red" data-tool="media-youtube" data-cat="media">
                     <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag red">MP4/MP3</span>
+                        <div class="m-tag-row"><span class="m-tag red">MP4/MP3</span><span class="m-net-pill online">Con Internet</span></div>
                         <strong>YouTube Video / MP3</strong>
-                        <small>YouTube en MP4 HD o audio MP3 192 kbps.</small>
+                        <small>YouTube público en MP4 HD o audio MP3 desde el teléfono.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-cyan" data-tool="media-tiktok" data-cat="media">
                     <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag cyan">TikTok</span>
+                        <div class="m-tag-row"><span class="m-tag cyan">TikTok</span><span class="m-net-pill online">Con Internet</span></div>
                         <strong>Videos de TikTok</strong>
-                        <small>Descarga MP4 o MP3 y compártelo al instante.</small>
+                        <small>Descarga enlaces públicos en MP4 o MP3 y compártelos.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-pink" data-tool="media-instagram" data-cat="media">
                     <span class="m-card-ico pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag purple">Reels</span>
+                        <div class="m-tag-row"><span class="m-tag purple">Reels</span><span class="m-net-pill online">Con Internet</span></div>
                         <strong>Videos de Instagram</strong>
-                        <small>Reels y publicaciones públicas en MP4.</small>
+                        <small>Reels y publicaciones públicas en MP4 o audio MP3.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
                 <button type="button" class="m-card theme-blue" data-tool="media-facebook" data-cat="media">
                     <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10 9 16 12 10 15 10 9"/></svg></span>
                     <div class="m-card-body">
-                        <span class="m-tag">Facebook</span>
+                        <div class="m-tag-row"><span class="m-tag">Facebook</span><span class="m-net-pill online">Con Internet</span></div>
                         <strong>Videos de Facebook</strong>
-                        <small>Reels, Watch y enlaces públicos en MP4.</small>
+                        <small>Reels y videos públicos en MP4 o MP3 en segundo plano.</small>
                     </div>
                     <span class="m-card-arrow" aria-hidden="true">›</span>
                 </button>
@@ -245,6 +267,7 @@
     <script src="vendor/pdf-lib.min.js"></script>
     <script src="vendor/jszip.min.js"></script>
     <script src="vendor/pdf.min.js"></script>
+    <script src="pdf-helpers.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

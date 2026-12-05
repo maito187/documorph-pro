@@ -15,12 +15,12 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 APP_VERSION = "2.1.1"
-APP_REPO = "maito187/documorph-pro"
+APP_REPO = "maito187/kiroku"
 RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 RELEASES_LATEST_WEB = f"https://github.com/{APP_REPO}/releases/latest"
 ALLOWED_DOWNLOAD_PREFIX = f"https://github.com/{APP_REPO}/releases/download/"
 INSTALLER_ASSET_NAME = "DocuMorphPro-Setup.exe"
-APK_ASSET_NAME = "DocuMorphPro-Android.apk"
+APK_ASSET_NAME = "Kiroku-Android.apk"
 MIN_INSTALLER_BYTES = 100_000
 MAX_INSTALLER_BYTES = 400 * 1024 * 1024
 

@@ -1,29 +1,35 @@
-# Android autónomo 2.0.5
+# Android autónomo · Kiroku v2.2.3 (`versionCode 223`)
 
-El APK procesa documentos en el teléfono, sin servidor PC/LAN ni Render.
+El APK procesa documentos, OCR e imágenes localmente en el teléfono, sin conectarse a ningún servidor de PC ni servicio externo.
 
-- PDF e imágenes funcionan sin Internet desde la primera apertura. Bibliotecas, fuentes estándar y CMaps están empaquetados.
-- Videos y MP3 se descargan directamente con Internet y se procesan con yt-dlp/Python/QuickJS/FFmpeg incluidos. Mantén la aplicación abierta hasta terminar. La disponibilidad depende del sitio y del video público; no se garantiza quitar marcas de agua.
-- Android 10 o superior guarda en Descargas/DocuMorphPro. Android 7–9 abre el selector de destino sin acceso general al almacenamiento.
-- Las actualizaciones se consultan únicamente al tocar el botón correspondiente.
+- **Sin conexión desde el primer uso:** PDF (unir, dividir, editar, comprimir, convertir), Word (`.docx`), **OCR local (`Tesseract4Android 4.7.0` + `spa.traineddata` / `eng.traineddata` incluidos)** e imágenes funcionan sin Internet desde la apertura inicial.
+- **Multimedia con Internet en el teléfono:** Videos y MP3 (YouTube, TikTok, Instagram, Facebook públicos) se descargan mediante un `ForegroundService` nativo (`MediaDownloadService`, tipo `dataSync`) con notificación de progreso, botón cancelar, comprobación de red y espacio libre (`>= 150 MB`). Solo admite contenido público HTTPS; no soporta contenido privado/DRM ni garantiza eliminar marcas de agua en todos los casos.
+- **Almacenamiento e historial:** Android 10+ guarda mediante `MediaStore` en `Descargas/Kiroku` (compatibilidad retroactiva con archivos previos en `Descargas/DocuMorphPro`). Android 7–9 guarda en almacenamiento privado de la app expuesto por `FileProvider` sin requerir acceso general al almacenamiento. Los archivos mayores a 1.5 MB utilizan escritura por fragmentos (`beginChunkedSave`/`appendSaveChunk`/`commitChunkedSave`). El historial registra nombre, tamaño, fecha, tipo y detecta si un archivo fue movido o eliminado.
+- **Actualizaciones:** Se consultan únicamente al pulsar el botón de actualización o desde Ajustes, sobre `https://api.github.com/repos/maito187/kiroku/releases/latest` con verificación SHA-256 opcional.
 
-## Correcciones
+## Novedades principales de v2.2.0
 
-Eliminada la conexión a servidores externos y restringida la navegación del WebView. Corregida la compresión que reutilizaba un buffer transferido a PDF.js y podía producir archivos vacíos. Habilitado el diálogo para insertar texto; corregidas las anotaciones en páginas rotadas (girar antes de anotar). Reparados caracteres de la interfaz y habilitado zoom. Incorporadas fuentes y CMaps offline; desactivada evaluación dinámica en PDF.js. Actualizado el motor `yt-dlp` integrado a `2026.11.23` con auto-refresco directo y remux MP4 sin recodificación por CPU para corregir descargas de YouTube y TikTok en el teléfono, además de botón cancelar y extracción de enlaces pegados. Límites de 20 PDF para unir y 30 imágenes para convertir.
+1. **Estabilidad y memoria:** Bloqueo de ejecuciones duplicadas, cancelación real con tokens activos, liberación de `PDFDocument`/canvas/bitmaps (`width = height = 0`, `destroy()`), comprobación previa de espacio (`StatFs`), mensajes claros en español y guardado seguro al salir del editor PDF.
+2. **Editor PDF mejorado:** Zoom (`75%–250%`), modo mover/pan táctil, Deshacer y Rehacer, reordenamiento de páginas (`←`/`→`), alineación corregida con `CropBox` y rotación (`computeRotatedOverlayPlacement`), verificación de salida y aviso explícito diferenciando "Añadir texto" de edición/redacción segura del texto original.
+3. **OCR local sin red ni descarga de modelos:** Integrado en **PDF a Word** (tercer modo) y en la herramienta **OCR a Texto / Word**, con selección de rango de páginas, idioma (`spa+eng`, `spa`, `eng`), vista previa, progreso, cancelación y exportación `.docx` o `.txt`. Limitación honesta: orientado a texto impreso nítido; no garantiza tablas complejas ni escritura manuscrita.
+4. **Estudio de imágenes ampliado:** Nueva herramienta **Redimensionar y Recortar** con vista previa, bloqueo de proporción, recortes preestablecidos y tope seguro de `4096 px`. Límite documentado en **Quitar Fondo por Color** sobre fondos no uniformes.
 
-PDF a Word extrae texto digital o crea una réplica visual con imágenes ajustadas y saltos de página. Avisa si no hay texto digital. No incluye OCR ni reconstrucción exacta de tablas editables. La compresión equilibrada/máxima convierte las páginas a imágenes; el modo suave conserva texto.
+## Instalación del APK firmado
 
-## Validación
+1. Copia `artifacts/Kiroku-Android-v2.2.3.apk` (o `Kiroku-Android.apk` en Releases) al teléfono Android (`minSdk 24` / Android 7.0 o superior).
+2. Verifica opcionalmente su integridad contra `artifacts/SHA256SUMS.txt` (`4919dad20e1e76f0636ef0c0d66aaf4b5415238dd7fbf49f225a324ed3739541`).
+3. Abre el APK en el dispositivo y permite la instalación desde el origen elegido (Android solicitará permiso de notificaciones en Android 13+ para mostrar progreso en descargas de video en segundo plano).
 
-- `node tests/android_offline.test.cjs`: 12 comprobaciones aprobadas con bibliotecas reales y DOM de prueba: inicio sin red, unión, extracción, división ZIP, rangos inválidos, compresión suave, transferencia de buffer simulada, DOCX, PDF sin texto, callbacks del motor multimedia, extracción de enlace TikTok/MP3/cancelación y ausencia de conexiones de documentos.
-- `android/gradlew.bat :app:assembleRelease :app:lintRelease`: compilación satisfactoria, Lint con 0 errores y 6 advertencias (versiones de dependencias y metadatos de backup/icono).
-- El APK utiliza la configuración de firma local existente.
-- No había teléfono ni emulador conectado. Pendiente: instalación física, guardado/compartir, renderizado y gestos WebView, y descargas reales MP4/MP3. La prueba de callbacks no ejecuta el motor nativo.
+## Validación y compilación
 
-## Compilación
+- **Pruebas JavaScript offline:** `.\tools\node.exe tests\android_offline.test.cjs` — **18 comprobaciones aprobadas**, `0` conexiones de red en arranque y herramientas de documentos.
+- **Pruebas Python de núcleo y API:** `python -m unittest discover -s tests -v` (**144 tests OK**) y `python -m tests.check_pdf` (**21/21 checks passed**).
+- **Compilación y Lint:** `gradle :app:lintRelease :app:assembleRelease --no-daemon` (`compileSdk 34`, `minSdk 24`) — exitoso; **Lint: 0 errores, 8 advertencias**.
+- **Firma:** Verificado con `apksigner verify --verbose` (`APK Signature Scheme v2: true`, 1 firmante, usando el keystore local existente sin modificar `applicationId`).
+- **Pendiente en dispositivo real:** No había teléfono ni emulador conectado por ADB en esta máquina (`adb devices` vacío); queda pendiente probar en un teléfono físico la instalación/actualización in-situ, interacción táctil del WebView, OCR real sobre páginas escaneadas con `Tesseract4Android`, apertura/compartición con otras apps y descargas multimedia en segundo plano.
 
-JDK 17, Android SDK 34 y Build Tools 34.0.0. Desde `android/`: `gradlew.bat :app:assembleRelease :app:lintRelease`. APK en `android/app/build/outputs/apk/release/app-release.apk`. Se agregó Gradle Wrapper 8.7.
+## Dependencias clave del APK
 
-## Dependencias
-
-[youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android), módulos library/ffmpeg de Maven Central. [PDF.js 3.11.174](https://github.com/mozilla/pdf.js), misma versión del motor existente; recursos del paquete npm oficial con integridad SHA-512 verificada. Licencias de fuentes y CMaps incluidas junto a sus archivos. Los componentes multimedia tienen licencias propias; ver el proyecto de origen y sus avisos antes de redistribuir. Esta revisión no publica el APK.
+- `youtubedl-android 0.18.1` (`library` + `ffmpeg`, `yt-dlp 2026.11.23` con auto-refresco directo).
+- `com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.7.0` (Apache-2.0, multi-ABI universal, modelos `tessdata_fast` `spa` y `eng`).
+- `pdf.js 3.11.174` (con `standard_fonts` y `cmaps` offline), `pdf-lib` y `JSZip`.

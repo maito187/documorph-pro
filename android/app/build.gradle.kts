@@ -19,8 +19,8 @@ android {
         applicationId = "com.maito187.documorphpro"
         minSdk = 24
         targetSdk = 34
-        versionCode = 211
-        versionName = "2.1.1"
+        versionCode = 223
+        versionName = "2.2.3"
     }
 
     signingConfigs {
@@ -63,6 +63,7 @@ android {
 dependencies {
     implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+    implementation("com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.7.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.1")
