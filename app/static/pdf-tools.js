@@ -606,88 +606,168 @@
         document.getElementById('cardPdfToImages')?.addEventListener('click', () => openTool('pdf-to-images'));
         document.getElementById('cardImagesToPdf')?.addEventListener('click', () => openTool('images-to-pdf'));
 
-        // Botón único de actualización en cabecera (estilo NexusDesk)
-        initUpdaterButton();
+        // Botón único de actualización en cabecera + apartado automático cuando hay nueva versión
+        initUpdaterSystem();
 
-        async function initUpdaterButton() {
+        function initUpdaterSystem() {
             const btn = document.getElementById('btnCheckUpdates');
+            const banner = document.getElementById('updateAvailableBanner');
             if (!btn) return;
-            let appInfo = { version: '2.0.0', repo: 'maito187/documorph-pro', releases_url: 'https://github.com/maito187/documorph-pro/releases' };
-            try {
-                const res = await fetch('/api/app-info');
-                if (res.ok) appInfo = await res.json();
-            } catch { /* modo sin conexión */ }
 
+            let latestInfo = null;
+            let isInstalling = false;
             const label = btn.querySelector('.update-label');
-            if (label) label.textContent = `v${appInfo.version}`;
+
+            async function fetchUpdateStatus(silent = true) {
+                try {
+                    const res = await fetch('/api/update/check', { cache: 'no-store' });
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        throw new Error(err.detail || 'No se pudo consultar actualizaciones.');
+                    }
+                    const info = await res.json();
+                    latestInfo = info;
+                    if (label) {
+                        label.textContent = info.available
+                            ? `Actualizar a v${info.latest_version}`
+                            : `v${info.current_version}`;
+                    }
+                    btn.classList.toggle('has-update', Boolean(info.available));
+                    renderUpdateBanner(info);
+                    return info;
+                } catch (err) {
+                    if (!silent) {
+                        api.showToast(err.message || 'No se pudo consultar GitHub.', 'info');
+                    }
+                    return null;
+                }
+            }
+
+            function renderUpdateBanner(info) {
+                if (!banner) return;
+                if (!info || !info.available) {
+                    banner.style.display = 'none';
+                    banner.innerHTML = '';
+                    return;
+                }
+                const dismissed = sessionStorage.getItem('documorph_dismissed_update') === info.latest_version;
+                if (dismissed) {
+                    banner.style.display = 'none';
+                    return;
+                }
+
+                const previewLine = (info.notes || '')
+                    .split('\n')
+                    .map(l => l.replace(/^#+\s*/, '').trim())
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join(' · ') || 'Incluye mejoras, correcciones y nuevas funciones.';
+
+                banner.innerHTML = `
+                    <div class="update-banner-copy">
+                        <span class="update-banner-pill">Actualización disponible · v${api.escapeHtml(info.latest_version)}</span>
+                        <h3>Hay una nueva versión de DocuMorph Pro (v${api.escapeHtml(info.latest_version)})</h3>
+                        <p>Tienes instalada <strong>v${api.escapeHtml(info.current_version)}</strong>. ${api.escapeHtml(previewLine)}</p>
+                    </div>
+                    <div class="update-banner-actions">
+                        ${info.installable
+                            ? `<button type="button" class="btn-primary" id="ptBannerInstallBtn">${isInstalling ? 'Descargando e instalando…' : 'Actualizar ahora'}</button>`
+                            : (info.windows_url ? `<a class="btn-primary" href="${api.escapeHtml(info.windows_url)}" target="_blank" rel="noopener">Descargar v${api.escapeHtml(info.latest_version)}</a>` : '')}
+                        ${info.apk_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.apk_url)}" target="_blank" rel="noopener">APK Android</a>` : ''}
+                        <button type="button" class="btn-secondary" id="ptBannerDetailsBtn">Ver cambios</button>
+                        <button type="button" class="btn-secondary" id="ptBannerDismissBtn" title="Ocultar aviso">Luego</button>
+                    </div>
+                `;
+                banner.style.display = 'flex';
+
+                document.getElementById('ptBannerInstallBtn')?.addEventListener('click', () => triggerSelfInstall(info));
+                document.getElementById('ptBannerDetailsBtn')?.addEventListener('click', () => showUpdateModal(info));
+                document.getElementById('ptBannerDismissBtn')?.addEventListener('click', () => {
+                    sessionStorage.setItem('documorph_dismissed_update', info.latest_version);
+                    banner.style.display = 'none';
+                });
+            }
+
+            async function triggerSelfInstall(info) {
+                if (isInstalling || !info?.installable) return;
+                isInstalling = true;
+                const bannerBtn = document.getElementById('ptBannerInstallBtn');
+                const modalBtn = document.getElementById('ptModalInstallBtn');
+                if (bannerBtn) { bannerBtn.disabled = true; bannerBtn.textContent = 'Descargando e instalando…'; }
+                if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Descargando e instalando…'; }
+                api.showToast(`Descargando DocuMorph Pro v${info.latest_version} y verificando SHA-256...`, 'info');
+
+                try {
+                    const res = await api.secureFetch('/api/update/install', { method: 'POST' });
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        throw new Error(err.detail || 'No se pudo iniciar el instalador.');
+                    }
+                    api.showToast('Actualizador iniciado. La aplicación se cerrará para actualizarse.', 'success');
+                } catch (err) {
+                    isInstalling = false;
+                    if (bannerBtn) { bannerBtn.disabled = false; bannerBtn.textContent = 'Actualizar ahora'; }
+                    if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Actualizar e instalar ahora'; }
+                    api.showToast(err.message, 'error');
+                }
+            }
+
+            function showUpdateModal(info) {
+                let modal = document.getElementById('updateModal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'updateModal';
+                    modal.className = 'modal-backdrop';
+                    modal.setAttribute('role', 'dialog');
+                    modal.setAttribute('aria-modal', 'true');
+                    document.body.appendChild(modal);
+                }
+                const notesText = (info.notes || '').trim() || 'Consulta el detalle completo de cambios en GitHub Releases.';
+                modal.innerHTML = `
+                    <div class="modal-card update-modal-card">
+                        <h3>Actualización disponible: v${api.escapeHtml(info.latest_version)}</h3>
+                        <p class="modal-subtitle">${api.escapeHtml(info.release_name || 'Nueva publicación oficial en GitHub Releases')}</p>
+                        <div class="update-version-row">
+                            <span>Instalada: <strong>v${api.escapeHtml(info.current_version)}</strong></span>
+                            <span>Disponible: <strong>v${api.escapeHtml(info.latest_version)}</strong></span>
+                        </div>
+                        <div class="update-notes-box">${api.escapeHtml(notesText)}</div>
+                        <div class="update-modal-actions">
+                            ${info.installable ? `<button type="button" class="btn-primary" id="ptModalInstallBtn">${isInstalling ? 'Descargando e instalando…' : 'Actualizar e instalar ahora'}</button>` : ''}
+                            ${info.windows_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.windows_url)}" target="_blank" rel="noopener">Descargar Windows (.exe)</a>` : ''}
+                            ${info.apk_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.apk_url)}" target="_blank" rel="noopener">Descargar APK</a>` : ''}
+                            <a class="btn-secondary" href="${api.escapeHtml(info.release_url)}" target="_blank" rel="noopener">Ver en GitHub</a>
+                            <button type="button" class="btn-secondary" id="ptCloseUpdateModal">Cerrar</button>
+                        </div>
+                    </div>
+                `;
+                modal.style.display = 'flex';
+                document.getElementById('ptModalInstallBtn')?.addEventListener('click', () => triggerSelfInstall(info));
+                document.getElementById('ptCloseUpdateModal')?.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+            }
 
             btn.addEventListener('click', async () => {
+                if (latestInfo?.available) {
+                    showUpdateModal(latestInfo);
+                    return;
+                }
                 api.showToast('Buscando actualizaciones en GitHub Releases...', 'info');
-                try {
-                    const ghRes = await fetch(`https://api.github.com/repos/${appInfo.repo}/releases/latest`, {
-                        headers: { Accept: 'application/vnd.github+json' },
-                    });
-                    if (!ghRes.ok) {
-                        window.open(appInfo.releases_url, '_blank', 'noopener');
-                        return;
-                    }
-                    const release = await ghRes.json();
-                    const latest = String(release.tag_name || '').replace(/^v/i, '');
-                    if (latest && compareVersions(latest, appInfo.version) > 0) {
-                        btn.classList.add('has-update');
-                        if (label) label.textContent = `Nueva v${latest}`;
-                        showUpdateModal(appInfo.version, latest, release.html_url || appInfo.releases_url, release.assets || []);
-                    } else {
-                        api.showToast(`DocuMorph Pro v${appInfo.version} está actualizado.`, 'success');
-                    }
-                } catch {
-                    api.showToast('No se pudo consultar GitHub. Revisa tu conexión.', 'info');
+                const info = await fetchUpdateStatus(false);
+                if (!info) return;
+                if (info.available) {
+                    sessionStorage.removeItem('documorph_dismissed_update');
+                    renderUpdateBanner(info);
+                    showUpdateModal(info);
+                } else {
+                    api.showToast(`DocuMorph Pro v${info.current_version} está actualizado.`, 'success');
                 }
             });
-        }
 
-        function compareVersions(a, b) {
-            const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
-            const pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
-            for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-                const diff = (pa[i] || 0) - (pb[i] || 0);
-                if (diff !== 0) return diff;
-            }
-            return 0;
-        }
-
-        function showUpdateModal(currentVer, latestVer, releaseUrl, assets) {
-            let modal = document.getElementById('updateModal');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'updateModal';
-                modal.className = 'modal-backdrop';
-                modal.setAttribute('role', 'dialog');
-                modal.setAttribute('aria-modal', 'true');
-                document.body.appendChild(modal);
-            }
-            const apkAsset = assets.find(a => /\.apk$/i.test(a.name || ''));
-            const winAsset = assets.find(a => /(setup|instalar).*\.exe$/i.test(a.name || '')) || assets.find(a => /\.zip$/i.test(a.name || ''));
-            modal.innerHTML = `
-                <div class="modal-card update-modal-card">
-                    <h3>Nueva versión disponible</h3>
-                    <p class="modal-subtitle">Hay una actualización oficial en GitHub Releases para DocuMorph Pro.</p>
-                    <div class="update-version-row">
-                        <span>Instalada: <strong>v${api.escapeHtml(currentVer)}</strong></span>
-                        <span>Disponible: <strong>v${api.escapeHtml(latestVer)}</strong></span>
-                    </div>
-                    <div class="update-modal-actions">
-                        ${winAsset ? `<a class="btn-primary" href="${api.escapeHtml(winAsset.browser_download_url)}" target="_blank" rel="noopener">Descargar Windows</a>` : ''}
-                        ${apkAsset ? `<a class="btn-primary" href="${api.escapeHtml(apkAsset.browser_download_url)}" target="_blank" rel="noopener">Descargar APK</a>` : ''}
-                        <a class="btn-secondary" href="${api.escapeHtml(releaseUrl)}" target="_blank" rel="noopener">Ver en GitHub</a>
-                        <button type="button" class="btn-secondary" id="ptCloseUpdateModal">Cerrar</button>
-                    </div>
-                </div>
-            `;
-            modal.style.display = 'flex';
-            document.getElementById('ptCloseUpdateModal')?.addEventListener('click', () => {
-                modal.style.display = 'none';
-            });
+            // Comprobación automática al iniciar y cada 30 minutos
+            fetchUpdateStatus(true);
+            setInterval(() => fetchUpdateStatus(true), 30 * 60 * 1000);
         }
     }
 

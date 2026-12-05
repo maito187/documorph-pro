@@ -29,6 +29,12 @@ from app.image_tools import convert_to_ico, convert_image_format, remove_backgro
 from app.pdf_merge import merge_pdfs
 from app.pdf_editor import inspect_editor_page, render_editor_page, edit_pdf
 from app.pdf_tools import split_pdf, compress_pdf, pdf_to_images, images_to_pdf
+from app.updater import (
+    APP_VERSION,
+    APP_REPO,
+    check_for_update,
+    download_and_launch_installer,
+)
 
 if getattr(sys, "frozen", False):
     BASE_DIR = os.path.dirname(sys.executable)
@@ -78,8 +84,7 @@ async def lifespan(application):
         with suppress(asyncio.CancelledError):
             await task
 
-APP_VERSION = "2.0.0"
-APP_REPO = "maito187/documorph-pro"
+APP_EXIT_HANDLER = None
 
 app = FastAPI(
     title="DocuMorph Pro",
@@ -370,6 +375,30 @@ async def app_info():
         "repo": APP_REPO,
         "releases_url": f"https://github.com/{APP_REPO}/releases",
     }
+
+
+@app.get("/api/update/check")
+async def api_check_update():
+    try:
+        return await asyncio.to_thread(check_for_update)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/update/install")
+async def api_install_update():
+    def _exit_app():
+        if callable(APP_EXIT_HANDLER):
+            APP_EXIT_HANDLER()
+        else:
+            os._exit(0)
+
+    try:
+        return await asyncio.to_thread(download_and_launch_installer, _exit_app)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 @app.get("/api/check-ai")
 def check_ai():

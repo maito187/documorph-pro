@@ -210,3 +210,37 @@ body {
     transition: opacity 0.2s, transform 0.2s; z-index: 50;
 }
 .m-toast.show { opacity: 1; transform: translateY(0); }
+
+.m-update-banner {
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.12));
+}
+.m-update-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    margin-bottom: 6px;
+}
+.m-update-banner h3 { font-size: 1rem; margin-bottom: 4px; }
+.m-update-banner p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+.m-update-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.m-update-btns button {
+    min-height: 42px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-weight: 700; cursor: pointer;
+}
+.m-update-btns button.primary {
+    background: #10b981; color: #052e16; border-color: transparent;
+}
+.m-icon-btn.has-update {
+    border-color: #10b981;
+    color: #34d399;
+}

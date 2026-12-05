@@ -1,5 +1,5 @@
 #define MyAppName "DocuMorph Pro"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.1"
 #define MyAppExeName "DocuMorphPro.exe"
 
 [Setup]
@@ -31,8 +31,8 @@ RestartApplications=no
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
 SetupLogging=yes
-VersionInfoVersion=2.0.0.0
-VersionInfoProductVersion=2.0.0.0
+VersionInfoVersion=2.0.1.0
+VersionInfoProductVersion=2.0.1.0
 VersionInfoProductName=DocuMorph Pro
 VersionInfoDescription=Instalador de DocuMorph Pro
 VersionInfoCompany=DocuMorph Pro
@@ -53,7 +53,7 @@ Name: "{autoprograms}\DocuMorph Pro"; Filename: "{app}\{#MyAppExeName}"; Working
 Name: "{autodesktop}\DocuMorph Pro"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "Abrir DocuMorph Pro"; Tasks: desktopicon; Check: not IsPortableMode
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Abrir DocuMorph Pro"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Abrir DocuMorph Pro"; WorkingDir: "{app}"; Flags: nowait postinstall
 
 [Code]
 function IsPortableMode: Boolean;

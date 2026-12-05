@@ -12,21 +12,24 @@
             <div class="m-logo">D</div>
             <div>
                 <div class="m-title">DocuMorph <span>PRO</span></div>
-                <div class="m-sub">Offline Android · v2.0.0</div>
+                <div class="m-sub" id="mSubVersion">Offline Android Â· v2.0.1</div>
             </div>
         </div>
         <div class="m-header-actions">
-            <button type="button" class="m-icon-btn" id="mBtnUpdate" title="Buscar actualizaciones">↻</button>
-            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema">◐</button>
+            <button type="button" class="m-icon-btn" id="mBtnUpdate" title="Buscar actualizaciones">â†»</button>
+            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema">â—</button>
         </div>
     </header>
 
     <main class="m-main">
-        <!-- Catálogo principal -->
+        <!-- Apartado automÃ¡tico de actualizaciÃ³n -->
+        <section id="mUpdateBanner" class="m-update-banner" style="display: none;"></section>
+
+        <!-- CatÃ¡logo principal -->
         <section id="mCatalog">
             <div class="m-hero">
-                <span class="m-pill">100% sin conexión en tu teléfono</span>
-                <h1>Tus PDF e imágenes, listos en segundos</h1>
+                <span class="m-pill">100% sin conexiÃ³n en tu telÃ©fono</span>
+                <h1>Tus PDF e imÃ¡genes, listos en segundos</h1>
                 <p>Procesa documentos de forma privada en tu dispositivo sin subir archivos a internet.</p>
             </div>
 
@@ -34,32 +37,32 @@
                 <button type="button" class="m-card" data-tool="pdf-to-word">
                     <span class="m-tag">Word</span>
                     <strong>PDF a Word (.docx)</strong>
-                    <small>Texto editable o réplica visual de páginas.</small>
+                    <small>Texto editable o rÃ©plica visual de pÃ¡ginas.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="merge">
                     <span class="m-tag red">PDF</span>
                     <strong>Unir PDF</strong>
-                    <small>Combina 2 o más PDF en el orden que elijas.</small>
+                    <small>Combina 2 o mÃ¡s PDF en el orden que elijas.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="split">
                     <span class="m-tag orange">PDF</span>
                     <strong>Dividir PDF</strong>
-                    <small>Extrae páginas o separa cada página en ZIP.</small>
+                    <small>Extrae pÃ¡ginas o separa cada pÃ¡gina en ZIP.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="compress">
                     <span class="m-tag green">Peso</span>
                     <strong>Comprimir PDF</strong>
-                    <small>Reduce tamaño para enviar por WhatsApp.</small>
+                    <small>Reduce tamaÃ±o para enviar por WhatsApp.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="images-to-pdf">
                     <span class="m-tag amber">Fotos</span>
-                    <strong>Imágenes a PDF</strong>
-                    <small>Une fotos de la galería en un único PDF.</small>
+                    <strong>ImÃ¡genes a PDF</strong>
+                    <small>Une fotos de la galerÃ­a en un Ãºnico PDF.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="pdf-to-images">
                     <span class="m-tag cyan">JPG/PNG</span>
-                    <strong>PDF a Imágenes</strong>
-                    <small>Exporta páginas del PDF a PNG o JPG.</small>
+                    <strong>PDF a ImÃ¡genes</strong>
+                    <small>Exporta pÃ¡ginas del PDF a PNG o JPG.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="image-studio">
                     <span class="m-tag purple">Imagen</span>
@@ -74,7 +77,7 @@
             </div>
         </section>
 
-        <!-- Área de herramienta activa -->
+        <!-- Ãrea de herramienta activa -->
         <section id="mWorkspace" style="display: none;"></section>
     </main>
 

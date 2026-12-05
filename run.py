@@ -150,10 +150,11 @@ def wait_for_server(port, server, thread, timeout=60.0):
 
 def open_native_window(app_url):
     import webview
+    import app.main as app_main
 
     # WebView2 bloquea descargas por defecto: las conversiones necesitan Guardar como.
     webview.settings["ALLOW_DOWNLOADS"] = True
-    webview.create_window(
+    window = webview.create_window(
         title="DocuMorph Pro",
         url=app_url,
         width=1280,
@@ -163,6 +164,14 @@ def open_native_window(app_url):
         zoomable=True,
         background_color="#0f172a",
     )
+
+    def _close_for_update():
+        try:
+            window.destroy()
+        except Exception:
+            os._exit(0)
+
+    app_main.APP_EXIT_HANDLER = _close_for_update
     webview.start(icon=get_app_icon(), private_mode=False)
 
 

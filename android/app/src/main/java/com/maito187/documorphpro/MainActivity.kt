@@ -28,6 +28,9 @@ import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 
 class MainActivity : AppCompatActivity() {
 
@@ -183,7 +186,88 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
-        fun getAppVersion(): String = "2.0.0"
+        fun getAppVersion(): String = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.1"
+        } catch (_: Exception) {
+            "2.0.1"
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallApk(apkUrl: String, expectedSha256: String) {
+            if (!apkUrl.startsWith("https://github.com/maito187/documorph-pro/releases/download/") ||
+                !apkUrl.lowercase().endsWith(".apk")
+            ) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "URL de actualización no autorizada", Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, "Descargando actualización APK...", Toast.LENGTH_LONG).show()
+            }
+
+            Thread {
+                try {
+                    val sharedDir = File(cacheDir, "shared")
+                    sharedDir.mkdirs()
+                    val apkFile = File(sharedDir, "DocuMorphPro-Update.apk")
+                    if (apkFile.exists()) apkFile.delete()
+
+                    val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000
+                        readTimeout = 120000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersion()}")
+                    }
+                    conn.inputStream.use { input ->
+                        FileOutputStream(apkFile).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+
+                    val expected = expectedSha256.trim().removePrefix("sha256:").lowercase()
+                    if (expected.length == 64) {
+                        val md = MessageDigest.getInstance("SHA-256")
+                        apkFile.inputStream().use { s ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = s.read(buf)
+                                if (n <= 0) break
+                                md.update(buf, 0, n)
+                            }
+                        }
+                        val actual = md.digest().joinToString("") { "%02x".format(it) }
+                        if (actual != expected) {
+                            apkFile.delete()
+                            throw SecurityException("Verificación SHA-256 fallida")
+                        }
+                    }
+
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${packageName}.fileprovider",
+                        apkFile
+                    )
+                    runOnUiThread {
+                        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(installIntent)
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "No se pudo instalar el APK: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }.start()
+        }
 
         @JavascriptInterface
         fun openExternalUrl(url: String) {

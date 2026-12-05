@@ -3,7 +3,9 @@
    ============================================================ */
 (() => {
     const REPO = 'maito187/documorph-pro';
-    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.0';
+    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.1';
+    const subVerEl = document.getElementById('mSubVersion');
+    if (subVerEl) subVerEl.textContent = `Offline Android · v${APP_VERSION}`;
 
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
@@ -120,25 +122,69 @@
         const root = document.documentElement;
         root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
-    document.getElementById('mBtnUpdate')?.addEventListener('click', async () => {
-        showToast('Comprobando última versión en GitHub...');
+    function isNewerSemver(latest, current) {
+        const pa = String(latest || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        const pb = String(current || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+            const diff = (pa[i] || 0) - (pb[i] || 0);
+            if (diff !== 0) return diff > 0;
+        }
+        return false;
+    }
+
+    async function checkAndroidUpdates(silent = true) {
+        const banner = document.getElementById('mUpdateBanner');
+        const updateBtn = document.getElementById('mBtnUpdate');
         try {
-            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+            if (!silent) showToast('Comprobando última versión en GitHub...');
+            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store' });
             if (!res.ok) throw new Error();
             const rel = await res.json();
             const tag = String(rel.tag_name || '').replace(/^v/i, '');
-            if (tag && tag !== APP_VERSION) {
-                showToast(`Nueva versión v${tag} disponible. Abriendo GitHub...`);
-                const url = rel.html_url || `https://github.com/${REPO}/releases`;
-                if (window.AndroidBridge) window.AndroidBridge.openExternalUrl(url);
-                else window.open(url, '_blank');
-            } else {
-                showToast(`Estás usando la versión v${APP_VERSION}.`);
+            const newer = Boolean(tag && isNewerSemver(tag, APP_VERSION));
+            if (updateBtn) updateBtn.classList.toggle('has-update', newer);
+
+            if (newer && banner) {
+                const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+                const preview = String(rel.body || '')
+                    .split('\n')
+                    .map(s => s.replace(/^#+\s*/, '').trim())
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join(' · ') || 'Nuevas mejoras disponibles.';
+                banner.innerHTML = `
+                    <span class="m-update-badge">Nueva actualización · v${escapeHtml(tag)}</span>
+                    <h3>DocuMorph Pro v${escapeHtml(tag)} disponible</h3>
+                    <p>Instalada: v${escapeHtml(APP_VERSION)}. ${escapeHtml(preview)}</p>
+                    <div class="m-update-btns">
+                        <button type="button" class="primary" id="mInstallApkBtn">Actualizar APK ahora</button>
+                        <button type="button" id="mDismissUpdBtn">Luego</button>
+                    </div>
+                `;
+                banner.style.display = 'block';
+                document.getElementById('mInstallApkBtn').onclick = () => {
+                    if (apkAsset && window.AndroidBridge && window.AndroidBridge.downloadAndInstallApk) {
+                        window.AndroidBridge.downloadAndInstallApk(apkAsset.browser_download_url, apkAsset.digest || '');
+                    } else {
+                        const url = (apkAsset && apkAsset.browser_download_url) || rel.html_url || `https://github.com/${REPO}/releases`;
+                        if (window.AndroidBridge) window.AndroidBridge.openExternalUrl(url);
+                        else window.open(url, '_blank');
+                    }
+                };
+                document.getElementById('mDismissUpdBtn').onclick = () => {
+                    banner.style.display = 'none';
+                };
+            } else if (!silent) {
+                showToast(`Estás usando la última versión (v${APP_VERSION}).`);
             }
         } catch {
-            showToast(`Versión instalada: v${APP_VERSION}`);
+            if (!silent) showToast(`Versión instalada: v${APP_VERSION}`);
         }
-    });
+    }
+
+    document.getElementById('mBtnUpdate')?.addEventListener('click', () => checkAndroidUpdates(false));
+    checkAndroidUpdates(true);
+    setInterval(() => checkAndroidUpdates(true), 30 * 60 * 1000);
 
     catalogEl.querySelectorAll('[data-tool]').forEach(btn => {
         btn.addEventListener('click', () => openTool(btn.getAttribute('data-tool')));
