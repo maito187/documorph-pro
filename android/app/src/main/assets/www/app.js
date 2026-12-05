@@ -3,9 +3,7 @@
    ============================================================ */
 (() => {
     const REPO = 'maito187/documorph-pro';
-    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.4';
-    const subVerEl = document.getElementById('mSubVersion');
-    if (subVerEl) subVerEl.textContent = `Android · v${APP_VERSION}`;
+    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.1.1';
 
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
@@ -401,7 +399,7 @@
                     <img id="mSettingsAvatar" src="${escapeHtml(prefs.avatarDataUrl || 'logo.png')}" alt="Tu foto">
                 </span>
                 <h2>${escapeHtml(prefs.name.trim() || 'Tu perfil')}</h2>
-                <p>DocuMorph Pro · v${escapeHtml(APP_VERSION)}</p>
+                <p>Kiroku</p>
                 <div class="m-profile-photo-actions">
                     <button type="button" class="primary" id="mPickAvatarBtn">Cambiar foto</button>
                     ${prefs.avatarDataUrl ? `<button type="button" id="mClearAvatarBtn">Usar logo</button>` : ''}
@@ -600,8 +598,8 @@
                     .slice(0, 2)
                     .join(' · ') || 'Nueva actualización disponible en GitHub Releases.';
                 banner.innerHTML = `
-                    <span class="m-update-badge">Nueva actualización · v${escapeHtml(tag)}</span>
-                    <h3>DocuMorph Pro v${escapeHtml(tag)} disponible</h3>
+                    <span class="m-update-badge">Nueva actualización</span>
+                    <h3>Kiroku v${escapeHtml(tag)} disponible</h3>
                     <p id="mUpdateStatusText">Instalada: v${escapeHtml(APP_VERSION)}. ${escapeHtml(preview)}</p>
                     <div class="m-update-btns">
                         <button type="button" class="primary" id="mInstallApkBtn">Actualizar APK ahora</button>
@@ -631,9 +629,9 @@
             } else if (!silent) {
                 if (banner) {
                     banner.innerHTML = `
-                        <span class="m-update-badge">Actualizado · v${escapeHtml(APP_VERSION)}</span>
+                        <span class="m-update-badge">Actualizado</span>
                         <h3>Ya tienes la última versión</h3>
-                        <p>Estás ejecutando DocuMorph Pro v${escapeHtml(APP_VERSION)}.</p>
+                        <p>Estás ejecutando la versión más reciente de Kiroku.</p>
                         <div class="m-update-btns">
                             <button type="button" id="mOpenReleasesBtn">Ver publicaciones</button>
                             <button type="button" id="mDismissUpdBtn">Cerrar</button>

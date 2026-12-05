@@ -156,7 +156,7 @@ def open_native_window(app_url):
     # WebView2 bloquea descargas por defecto: las conversiones necesitan Guardar como.
     webview.settings["ALLOW_DOWNLOADS"] = True
     window = webview.create_window(
-        title="DocuMorph Pro",
+        title="Kiroku",
         url=app_url,
         width=1280,
         height=860,

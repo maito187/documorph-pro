@@ -86,9 +86,9 @@ body {
 }
 .m-icon-btn:active { transform: scale(0.94); }
 .m-update-btn {
-    padding: 0 11px; font-size: 0.76rem; font-weight: 700;
-    display: inline-flex; align-items: center; gap: 5px;
-    border-color: rgba(16, 185, 129, 0.48);
+    width: 36px; height: 36px; padding: 0;
+    display: grid; place-items: center;
+    border-color: rgba(16, 185, 129, 0.42);
     background: rgba(16, 185, 129, 0.14);
     color: #34d399;
 }
