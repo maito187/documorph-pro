@@ -108,7 +108,7 @@ def _fetch_release_via_redirect(timeout: float = 10.0) -> Dict[str, Any]:
     apk_url = f"{ALLOWED_DOWNLOAD_PREFIX}{tag}/{APK_ASSET_NAME}"
     return {
         "tag_name": tag,
-        "name": f"DocuMorph Pro {tag}",
+        "name": f"Kiroku {tag}",
         "body": f"Publicación oficial {tag} disponible en GitHub Releases.",
         "html_url": f"https://github.com/{APP_REPO}/releases/tag/{tag}",
         "draft": False,

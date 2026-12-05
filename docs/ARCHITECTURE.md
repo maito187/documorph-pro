@@ -12,5 +12,5 @@
 
 ## Aplicación Android (`android/`)
 
-- Aplicación nativa Kotlin (`MainActivity.kt`) sobre Android WebView con soporte completo de selector de archivos (`ActivityResultContracts.OpenMultipleDocuments`), descarga y guardado nativo hacia `Downloads/DocuMorphPro` y compartición del sistema mediante `FileProvider`.
-- Motor offline integrado en `android/app/src/main/assets/www/` que procesa PDF e imágenes localmente en el teléfono sin requerir internet ni servidor externo, además de puente opcional hacia un servidor DocuMorph Pro en la red local.
+- Aplicación nativa Kotlin (`MainActivity.kt`, `StorageUtils.kt`, `OfflineOcrEngine.kt`, `MediaDownloadService.kt`) sobre Android WebView con guardado hacia `Descargas/Kiroku` (`MediaStore` en Android 10+ y `FileProvider` en Android 7–9).
+- Motor offline integrado en `android/app/src/main/assets/www/` junto a `Tesseract4Android` (`spa`/`eng`) y `youtubedl-android` (`0.18.1`), procesando documentos, OCR, imágenes y descargas directamente en el teléfono sin servidor PC.

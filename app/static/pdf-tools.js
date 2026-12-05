@@ -666,7 +666,7 @@
                 banner.innerHTML = `
                     <div class="update-banner-copy">
                         <span class="update-banner-pill">Actualización disponible · v${api.escapeHtml(info.latest_version)}</span>
-                        <h3>Hay una nueva versión de DocuMorph Pro (v${api.escapeHtml(info.latest_version)})</h3>
+                        <h3>Hay una nueva versión de Kiroku (v${api.escapeHtml(info.latest_version)})</h3>
                         <p>Tienes instalada <strong>v${api.escapeHtml(info.current_version)}</strong>. ${api.escapeHtml(previewLine)}</p>
                     </div>
                     <div class="update-banner-actions">
@@ -695,7 +695,7 @@
                 const modalBtn = document.getElementById('ptModalInstallBtn');
                 if (bannerBtn) { bannerBtn.disabled = true; bannerBtn.textContent = 'Descargando e instalando…'; }
                 if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Descargando e instalando…'; }
-                api.showToast(`Descargando DocuMorph Pro v${info.latest_version} y verificando SHA-256...`, 'info');
+                api.showToast(`Descargando Kiroku v${info.latest_version} y verificando SHA-256...`, 'info');
 
                 try {
                     const res = await api.secureFetch('/api/update/install', { method: 'POST' });
@@ -732,11 +732,11 @@
                 const notesText = (info.notes || '').trim() || (
                     info.available
                         ? 'Consulta el detalle completo de cambios en GitHub Releases.'
-                        : `Estás ejecutando DocuMorph Pro v${info.current_version}, la última versión publicada.`
+                        : `Estás ejecutando Kiroku v${info.current_version}, la última versión publicada.`
                 );
                 const heading = info.available
                     ? `Actualización disponible: v${api.escapeHtml(info.latest_version)}`
-                    : `DocuMorph Pro v${api.escapeHtml(info.current_version)} está al día`;
+                    : `Kiroku v${api.escapeHtml(info.current_version)} está al día`;
                 modal.innerHTML = `
                     <div class="modal-card update-modal-card">
                         <h3>${heading}</h3>

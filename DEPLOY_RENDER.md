@@ -1,4 +1,4 @@
-# Subir DocuMorph Pro a Render
+# Subir Kiroku a Render
 
 ## Antes de subir
 
@@ -6,7 +6,7 @@ El paquete contiene el código, los estilos actuales, las dependencias fijadas y
 
 1. Descomprime el ZIP.
 2. Sube su contenido a un repositorio de GitHub. `render.yaml`, `requirements.txt` y la carpeta `app` deben quedar en la raíz del repositorio.
-3. En Render elige **New → Blueprint**, conecta el repositorio y revisa el servicio `documorph-pro`.
+3. En Render elige **New → Blueprint**, conecta el repositorio y revisa el servicio `kiroku`.
 4. El archivo `render.yaml` configura Python 3.12.14, la instalación, el puerto y `/healthz`.
 
 Si prefieres crear un **Web Service** manualmente:

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: documorph-pro
+    name: kiroku
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
