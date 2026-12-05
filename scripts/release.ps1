@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$Version,
@@ -8,6 +8,19 @@
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+function Update-Utf8File {
+    param(
+        [string]$RelativePath,
+        [scriptblock]$Transform
+    )
+    $fullPath = Join-Path $Root $RelativePath
+    $content = [System.IO.File]::ReadAllText($fullPath, $Utf8NoBom)
+    $updated = & $Transform $content
+    [System.IO.File]::WriteAllText($fullPath, $updated, $Utf8NoBom)
+}
+
 Push-Location $Root
 
 try {
@@ -15,19 +28,40 @@ try {
     $versionCode = ([int]$parts[0] * 100) + ([int]$parts[1] * 10) + [int]$parts[2]
 
     Write-Host "[1/5] Actualizando versión a $Version (versionCode $versionCode)..." -ForegroundColor Cyan
-    (Get-Content "app\updater.py" -Raw) -replace 'APP_VERSION = "\d+\.\d+\.\d+"', "APP_VERSION = `"$Version`"" | Set-Content "app\updater.py" -NoNewline -Encoding UTF8
-    (Get-Content "installer\DocuMorphPro.iss" -Raw) `
-        -replace '#define MyAppVersion "\d+\.\d+\.\d+"', "#define MyAppVersion `"$Version`"" `
-        -replace 'VersionInfoVersion=\d+\.\d+\.\d+\.\d+', "VersionInfoVersion=$Version.0" `
-        -replace 'VersionInfoProductVersion=\d+\.\d+\.\d+\.\d+', "VersionInfoProductVersion=$Version.0" | Set-Content "installer\DocuMorphPro.iss" -NoNewline -Encoding UTF8
-    (Get-Content "android\app\build.gradle.kts" -Raw) `
-        -replace 'versionCode = \d+', "versionCode = $versionCode" `
-        -replace 'versionName = "\d+\.\d+\.\d+"', "versionName = `"$Version`"" | Set-Content "android\app\build.gradle.kts" -NoNewline -Encoding UTF8
-    (Get-Content "app\static\index.html" -Raw) -replace '<span class="update-label">v\d+\.\d+\.\d+</span>', "<span class=`"update-label`">v$Version</span>" | Set-Content "app\static\index.html" -NoNewline -Encoding UTF8
-    (Get-Content "android\app\src\main\assets\www\index.html" -Raw) -replace '(?:Offline )?Android · v\d+\.\d+\.\d+', "Android · v$Version" | Set-Content "android\app\src\main\assets\www\index.html" -NoNewline -Encoding UTF8
-    (Get-Content "README.md" -Raw) -replace 'version-\d+\.\d+\.\d+-0078ff', "version-$Version-0078ff" -replace 'Versión \d+\.\d+\.\d+', "Versión $Version" | Set-Content "README.md" -NoNewline -Encoding UTF8
+    Update-Utf8File "app\updater.py" {
+        param($text)
+        $text -replace 'APP_VERSION = "\d+\.\d+\.\d+"', "APP_VERSION = `"$Version`""
+    }
+    Update-Utf8File "installer\DocuMorphPro.iss" {
+        param($text)
+        ($text `
+            -replace '#define MyAppVersion "\d+\.\d+\.\d+"', "#define MyAppVersion `"$Version`"" `
+            -replace 'VersionInfoVersion=\d+\.\d+\.\d+\.\d+', "VersionInfoVersion=$Version.0" `
+            -replace 'VersionInfoProductVersion=\d+\.\d+\.\d+\.\d+', "VersionInfoProductVersion=$Version.0")
+    }
+    Update-Utf8File "android\app\build.gradle.kts" {
+        param($text)
+        ($text `
+            -replace 'versionCode = \d+', "versionCode = $versionCode" `
+            -replace 'versionName = "\d+\.\d+\.\d+"', "versionName = `"$Version`"")
+    }
+    Update-Utf8File "app\static\index.html" {
+        param($text)
+        $text -replace '<span class="update-label">v\d+\.\d+\.\d+</span>', "<span class=`"update-label`">v$Version</span>"
+    }
+    Update-Utf8File "android\app\src\main\assets\www\index.html" {
+        param($text)
+        $text -replace 'Android autónomo · v\d+\.\d+\.\d+', "Android autónomo · v$Version" `
+              -replace 'Offline Android · v\d+\.\d+\.\d+', "Android autónomo · v$Version"
+    }
+    Update-Utf8File "README.md" {
+        param($text)
+        ($text `
+            -replace 'version-\d+\.\d+\.\d+-0078ff', "version-$Version-0078ff" `
+            -replace 'Versión \d+\.\d+\.\d+', "Versión $Version" `
+            -replace 'Versión `\d+\.\d+\.\d+`', "Versión ``$Version``")
+    }
 
-    if (Test-Path "dist\DocuMorphPro") { Remove-Item "dist\DocuMorphPro" -Recurse -Force -ErrorAction SilentlyContinue }
     Write-Host "[2/5] Compilando versión Windows y ejecutando pruebas..." -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot "build.ps1")
 
@@ -61,9 +95,6 @@ try {
     if (-not (Test-Path $setupOut)) { throw "Falta $setupOut." }
 
     Write-Host "[4/5] Subiendo commit y tag v$Version a GitHub..." -ForegroundColor Cyan
-    New-Item -ItemType Directory -Force -Path "uploads", "converted_files" | Out-Null
-    Set-Content -Path "uploads\.gitkeep" -Value "" -NoNewline
-    Set-Content -Path "converted_files\.gitkeep" -Value "" -NoNewline
     git add -A
     git commit -m "Release v$Version - $Message"
     git push origin main
@@ -85,7 +116,7 @@ try {
 - **SHA-256 (``DocuMorphPro-Android.apk``):** ``$apkHash``
 "@
     $notesFile = Join-Path $env:TEMP "dm_release_$Version.md"
-    Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+    [System.IO.File]::WriteAllText($notesFile, $notes, $Utf8NoBom)
     gh release create "v$Version" $setupOut $apkOut --title "DocuMorph Pro v$Version" --notes-file $notesFile
     Remove-Item $notesFile -Force
 

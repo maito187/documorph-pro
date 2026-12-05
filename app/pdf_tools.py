@@ -2,62 +2,22 @@
 
 import io
 import os
-import re
 import tempfile
 import zipfile
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 import pymupdf
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.converter import parse_page_range
+from app.file_utils import open_valid_pdf as _open_valid_pdf
+from app.file_utils import reserve_unique_path as _reserve_unique_path
+from app.file_utils import safe_stem as _safe_stem
 
 MAX_SPLIT_PAGES = 2000
 MAX_IMAGES_TO_PDF = 30
 MAX_IMAGE_EXPORT_PAGES = 150
 MAX_IMAGE_PIXELS = 12_000_000
-
-
-def _safe_stem(name: Optional[str], default: str, ext: str = "") -> str:
-    clean = str(name or default).replace("\\", "/").rsplit("/", 1)[-1]
-    clean = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "_", clean).strip()
-    if ext and clean.lower().endswith(ext.lower()):
-        clean = clean[: -len(ext)]
-    clean = clean.strip(". ") or default
-    if re.match(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", clean, re.I):
-        clean = "_" + clean
-    return clean[:160]
-
-
-def _reserve_unique_path(output_dir: str, stem: str, ext: str) -> str:
-    os.makedirs(output_dir, exist_ok=True)
-    counter = 0
-    while True:
-        suffix = f"_{counter}" if counter else ""
-        candidate = os.path.join(output_dir, f"{stem}{suffix}{ext}")
-        try:
-            with open(candidate, "xb"):
-                pass
-            return candidate
-        except FileExistsError:
-            counter += 1
-
-
-def _open_valid_pdf(pdf_path: str) -> pymupdf.Document:
-    try:
-        doc = pymupdf.open(pdf_path)
-    except (OSError, RuntimeError, ValueError) as exc:
-        raise ValueError("No se pudo abrir el archivo PDF. Verifica que no esté dañado.") from exc
-    if not doc.is_pdf:
-        doc.close()
-        raise ValueError("El archivo seleccionado no es un PDF válido.")
-    if doc.needs_pass:
-        doc.close()
-        raise ValueError("El PDF está protegido con contraseña. Desbloquéalo primero.")
-    if doc.page_count == 0:
-        doc.close()
-        raise ValueError("El PDF no contiene páginas.")
-    return doc
 
 
 def split_pdf(

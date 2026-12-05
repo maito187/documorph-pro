@@ -29,3 +29,5 @@ cd android
 ```
 
 El APK firmado de prueba/distribución queda en `android/app/build/outputs/apk/` (y en CI se copia automáticamente a `artifacts/DocuMorphPro-Android.apk` y a GitHub Releases).
+
+Android 2.0.4: consulta [Android autónomo](ANDROID_OFFLINE.md). En Windows ejecuta `gradlew.bat :app:assembleRelease :app:lintRelease` desde `android/`.

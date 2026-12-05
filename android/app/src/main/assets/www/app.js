@@ -1,9 +1,9 @@
 /* ============================================================
-   DocuMorph Pro Mobile (Android Offline + LAN Bridge) v2.0.2
+   DocuMorph Pro Mobile (Android autónomo) v2.0.4
    ============================================================ */
 (() => {
     const REPO = 'maito187/documorph-pro';
-    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.2';
+    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.4';
     const subVerEl = document.getElementById('mSubVersion');
     if (subVerEl) subVerEl.textContent = `Offline Android · v${APP_VERSION}`;
 
@@ -43,6 +43,88 @@
             binary += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
         }
         return btoa(binary);
+    }
+
+    function canvasToBytes(canvas, mime = 'image/png', quality = 0.92) {
+        const dataUrl = canvas.toDataURL(mime, quality);
+        return Uint8Array.from(atob(dataUrl.split(',')[1]), ch => ch.charCodeAt(0));
+    }
+
+    function openPdfJs(data) {
+        return window.pdfjsLib.getDocument({
+            isEvalSupported: false,
+            standardFontDataUrl: 'vendor/standard_fonts/',
+            cMapUrl: 'vendor/cmaps/',
+            cMapPacked: true,
+            data,
+        }).promise;
+    }
+
+    function bindSinglePdfPicker(onPicked) {
+        const fileIn = document.getElementById('mFileIn');
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+        fileIn.onchange = () => {
+            const file = fileIn.files?.[0] || null;
+            const label = document.getElementById('mPickedName');
+            if (label) {
+                label.textContent = file ? `Archivo: ${file.name} (${formatBytes(file.size)})` : '';
+            }
+            onPicked(file);
+        };
+    }
+
+    function bindReorderablePicker(items) {
+        const fileIn = document.getElementById('mFileIn');
+        const list = document.getElementById('mList');
+        const draw = () => {
+            list.innerHTML = items.map((f, i) => `
+                <div class="m-list-item">
+                    <span>${i + 1}. ${escapeHtml(f.name)}</span>
+                    <div class="m-mini-btns">
+                        <button type="button" data-up="${i}">↑</button>
+                        <button type="button" data-dn="${i}">↓</button>
+                        <button type="button" data-rm="${i}">✕</button>
+                    </div>
+                </div>`).join('');
+            list.querySelectorAll('[data-up]').forEach(b => {
+                b.onclick = () => {
+                    const i = Number(b.dataset.up);
+                    if (i > 0) { [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); }
+                };
+            });
+            list.querySelectorAll('[data-dn]').forEach(b => {
+                b.onclick = () => {
+                    const i = Number(b.dataset.dn);
+                    if (i < items.length - 1) { [items[i + 1], items[i]] = [items[i], items[i + 1]]; draw(); }
+                };
+            });
+            list.querySelectorAll('[data-rm]').forEach(b => {
+                b.onclick = () => { items.splice(Number(b.dataset.rm), 1); draw(); };
+            });
+        };
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+        fileIn.onchange = () => {
+            items.push(...Array.from(fileIn.files || []));
+            fileIn.value = '';
+            draw();
+        };
+    }
+
+    function bindImagePreviewPicker(canvas, onLoaded) {
+        const fileIn = document.getElementById('mFileIn');
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+        fileIn.onchange = async () => {
+            const f = fileIn.files?.[0];
+            if (!f) return;
+            const stem = f.name.replace(/\.[^.]+$/, '');
+            const bmp = await createImageBitmap(f);
+            canvas.width = bmp.width;
+            canvas.height = bmp.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(bmp, 0, 0);
+            canvas.style.display = 'block';
+            onLoaded(bmp, stem, ctx);
+        };
     }
 
     function saveOrDownload(result, share = false) {
@@ -102,12 +184,15 @@
     }
 
     function goHome() {
+        if (workspaceEl.querySelector('.m-primary-btn:disabled:not(#mMediaGoBtn)')) {
+            showToast('Espera a que termine el procesamiento.');
+            return;
+        }
         currentTool = null;
         lastResult = null;
         workspaceEl.style.display = 'none';
         workspaceEl.innerHTML = '';
         catalogEl.style.display = 'block';
-        refreshLanStatusBar();
     }
 
     window.handleAndroidBack = () => {
@@ -123,17 +208,6 @@
         const root = document.documentElement;
         root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
-
-    function refreshLanStatusBar() {
-        const el = document.getElementById('mLanBarStatus');
-        const saved = localStorage.getItem('documorph_lan_url');
-        if (el) {
-            el.textContent = saved
-                ? `Servidor configurado: ${saved}`
-                : 'Conecta el teléfono a tu PC para descargar videos/MP3 o abrir el panel web completo.';
-        }
-    }
-    refreshLanStatusBar();
 
     // Filtros de categoría
     document.querySelectorAll('#mFilters .m-filter-pill').forEach(pill => {
@@ -214,8 +288,7 @@
     }
 
     document.getElementById('mBtnUpdate')?.addEventListener('click', () => checkAndroidUpdates(false));
-    checkAndroidUpdates(true);
-    setInterval(() => checkAndroidUpdates(true), 30 * 60 * 1000);
+    // La red se usa únicamente cuando el usuario lo solicita.
 
     catalogEl.querySelectorAll('[data-tool]').forEach(btn => {
         btn.addEventListener('click', () => openTool(btn.getAttribute('data-tool')));
@@ -239,7 +312,6 @@
         if (tool === 'image-format') return renderImageFormat(header);
         if (tool === 'remove-bg') return renderRemoveBg(header);
         if (tool.startsWith('media-')) return renderMedia(header, tool.replace('media-', ''));
-        if (tool === 'lan-server') return renderLanServer(header);
     }
 
     function bindBack() {
@@ -264,30 +336,9 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => { files.push(...Array.from(fileIn.files || [])); fileIn.value = ''; draw(); };
-        function draw() {
-            const list = document.getElementById('mList');
-            list.innerHTML = files.map((f, i) => `
-                <div class="m-list-item">
-                    <span>${i + 1}. ${escapeHtml(f.name)}</span>
-                    <div class="m-mini-btns">
-                        <button type="button" data-up="${i}">↑</button>
-                        <button type="button" data-dn="${i}">↓</button>
-                        <button type="button" data-rm="${i}">✕</button>
-                    </div>
-                </div>`).join('');
-            list.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.up); if (i > 0) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); }
-            });
-            list.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.dn); if (i < files.length - 1) { [files[i + 1], files[i]] = [files[i], files[i + 1]]; draw(); }
-            });
-            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { files.splice(Number(b.dataset.rm), 1); draw(); });
-        }
+        bindReorderablePicker(files);
         document.getElementById('mRunBtn').onclick = async () => {
-            if (files.length < 2) return showToast('Selecciona al menos 2 PDF.');
+            if (files.length < 2 || files.length > 20) return showToast('Selecciona entre 2 y 20 PDF.');
             const btn = document.getElementById('mRunBtn');
             btn.disabled = true; btn.textContent = 'Uniendo PDF...';
             try {
@@ -333,12 +384,7 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            pdfFile = fileIn.files?.[0] || null;
-            document.getElementById('mPickedName').textContent = pdfFile ? `Archivo: ${pdfFile.name}` : '';
-        };
+        bindSinglePdfPicker((file) => { pdfFile = file; });
         document.getElementById('mRunBtn').onclick = async () => {
             if (!pdfFile) return showToast('Selecciona un PDF primero.');
             const btn = document.getElementById('mRunBtn');
@@ -434,7 +480,7 @@
             if (!f) return;
             fileName = f.name.replace(/\.pdf$/i, '');
             rawBytes = new Uint8Array(await f.arrayBuffer());
-            pdfJsDoc = await window.pdfjsLib.getDocument({ data: rawBytes.slice() }).promise;
+            pdfJsDoc = await openPdfJs(rawBytes.slice());
             totalPages = pdfJsDoc.numPages;
             pageIdx = 0;
             Object.keys(pageEdits).forEach(k => delete pageEdits[k]);
@@ -498,6 +544,7 @@
         const startInput = (ev) => {
             if (!pdfJsDoc) return;
             ev.preventDefault();
+            ovCanvas.setPointerCapture(ev.pointerId);
             const [nx, ny] = relPos(ev);
             const ed = getEdits(pageIdx);
             if (editMode === 'text') {
@@ -529,12 +576,16 @@
         const endInput = () => { activeStroke = null; };
         ovCanvas.addEventListener('pointerdown', startInput);
         ovCanvas.addEventListener('pointermove', moveInput);
-        window.addEventListener('pointerup', endInput);
+        ovCanvas.addEventListener('pointerup', endInput);
+        ovCanvas.addEventListener('pointercancel', endInput);
+        ovCanvas.addEventListener('lostpointercapture', endInput);
 
         document.getElementById('mPrevPg').onclick = async () => { if (pageIdx > 0) { pageIdx--; await renderCurrentEditPage(); } };
         document.getElementById('mNextPg').onclick = async () => { if (pageIdx < totalPages - 1) { pageIdx++; await renderCurrentEditPage(); } };
         document.getElementById('mRotPg').onclick = async () => {
-            const ed = getEdits(pageIdx); ed.rotation = (ed.rotation + 90) % 360; await renderCurrentEditPage();
+            const ed = getEdits(pageIdx);
+            if (ed.items.length) return showToast('Gira la página antes de añadir anotaciones, o deshaz las anotaciones primero.');
+            ed.rotation = (ed.rotation + 90) % 360; await renderCurrentEditPage();
         };
         document.getElementById('mDelPg').onclick = async () => {
             const ed = getEdits(pageIdx); ed.deleted = !ed.deleted; await renderCurrentEditPage();
@@ -566,14 +617,19 @@
                     }
                     if (ed.items.length) {
                         const { width, height } = page.getSize();
+                        const rotation = ((page.getRotation().angle % 360) + 360) % 360;
+                        const rotated = rotation === 90 || rotation === 270;
                         const c = document.createElement('canvas');
-                        c.width = Math.max(400, Math.round(width * 2));
-                        c.height = Math.max(400, Math.round(height * 2));
+                        c.width = Math.max(1, Math.round((rotated ? height : width) * 2));
+                        c.height = Math.max(1, Math.round((rotated ? width : height) * 2));
                         redrawOverlay(c, ed.items);
-                        const pngUrl = c.toDataURL('image/png');
-                        const pngBytes = Uint8Array.from(atob(pngUrl.split(',')[1]), ch => ch.charCodeAt(0));
-                        const img = await out.embedPng(pngBytes);
-                        page.drawImage(img, { x: 0, y: 0, width, height });
+                        const img = await out.embedPng(canvasToBytes(c, 'image/png'));
+                        page.drawImage(img, {
+                            x: rotation === 90 || rotation === 180 ? width : 0,
+                            y: rotation === 180 || rotation === 270 ? height : 0,
+                            width: rotated ? height : width, height: rotated ? width : height,
+                            rotate: window.PDFLib.degrees(rotation),
+                        });
                     }
                 }
                 lastResult = { filename: `${fileName}_editado.pdf`, mime: 'application/pdf', bytes: await out.save() };
@@ -598,20 +654,15 @@
                     <label for="mLevel">Nivel de compresión</label>
                     <select id="mLevel">
                         <option value="lossless">Suave (conserva texto seleccionable)</option>
-                        <option value="medium" selected>Equilibrada (optimiza a 130 DPI)</option>
-                        <option value="high">Máxima (ligera para WhatsApp, 96 DPI)</option>
+                        <option value="medium" selected>Equilibrada (convierte páginas a imágenes, 130 DPI)</option>
+                        <option value="high">Máxima (convierte páginas a imágenes, 96 DPI)</option>
                     </select>
                 </div>
                 <button type="button" class="m-primary-btn" id="mRunBtn">Comprimir PDF</button>
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            pdfFile = fileIn.files?.[0] || null;
-            document.getElementById('mPickedName').textContent = pdfFile ? `Archivo: ${pdfFile.name} (${formatBytes(pdfFile.size)})` : '';
-        };
+        bindSinglePdfPicker((file) => { pdfFile = file; });
         document.getElementById('mRunBtn').onclick = async () => {
             if (!pdfFile) return showToast('Selecciona un PDF primero.');
             const btn = document.getElementById('mRunBtn');
@@ -627,7 +678,7 @@
                 } else {
                     const dpi = level === 'high' ? 96 : 130;
                     const q = level === 'high' ? 0.58 : 0.76;
-                    const pdf = await window.pdfjsLib.getDocument({ data: rawBytes }).promise;
+                    const pdf = await openPdfJs(rawBytes.slice());
                     const outDoc = await window.PDFLib.PDFDocument.create();
                     for (let p = 1; p <= pdf.numPages; p++) {
                         const page = await pdf.getPage(p);
@@ -636,9 +687,7 @@
                         canvas.width = Math.max(1, Math.round(vp.width));
                         canvas.height = Math.max(1, Math.round(vp.height));
                         await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                        const jpgDataUrl = canvas.toDataURL('image/jpeg', q);
-                        const jpgBytes = Uint8Array.from(atob(jpgDataUrl.split(',')[1]), c => c.charCodeAt(0));
-                        const img = await outDoc.embedJpg(jpgBytes);
+                        const img = await outDoc.embedJpg(canvasToBytes(canvas, 'image/jpeg', q));
                         const origVp = page.getViewport({ scale: 1 });
                         const outPage = outDoc.addPage([origVp.width, origVp.height]);
                         outPage.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
@@ -677,30 +726,9 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => { images.push(...Array.from(fileIn.files || [])); fileIn.value = ''; draw(); };
-        function draw() {
-            const list = document.getElementById('mList');
-            list.innerHTML = images.map((f, i) => `
-                <div class="m-list-item">
-                    <span>${i + 1}. ${escapeHtml(f.name)}</span>
-                    <div class="m-mini-btns">
-                        <button type="button" data-up="${i}">↑</button>
-                        <button type="button" data-dn="${i}">↓</button>
-                        <button type="button" data-rm="${i}">✕</button>
-                    </div>
-                </div>`).join('');
-            list.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.up); if (i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; draw(); }
-            });
-            list.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.dn); if (i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; draw(); }
-            });
-            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { images.splice(Number(b.dataset.rm), 1); draw(); });
-        }
+        bindReorderablePicker(images);
         document.getElementById('mRunBtn').onclick = async () => {
-            if (!images.length) return showToast('Selecciona al menos una imagen.');
+            if (!images.length || images.length > 30) return showToast('Selecciona entre 1 y 30 imágenes.');
             const btn = document.getElementById('mRunBtn');
             btn.disabled = true; btn.textContent = 'Creando PDF...';
             try {
@@ -713,9 +741,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
                     ctx.drawImage(bmp, 0, 0);
-                    const jpgUrl = canvas.toDataURL('image/jpeg', 0.92);
-                    const jpgBytes = Uint8Array.from(atob(jpgUrl.split(',')[1]), c => c.charCodeAt(0));
-                    const embedded = await pdf.embedJpg(jpgBytes);
+                    const embedded = await pdf.embedJpg(canvasToBytes(canvas, 'image/jpeg', 0.92));
                     let pw, ph;
                     if (pageSize === 'auto') {
                         const s = Math.min(1, 842 / Math.max(bmp.width, bmp.height));
@@ -730,6 +756,8 @@
                     const dw = bmp.width * fit, dh = bmp.height * fit;
                     const page = pdf.addPage([pw, ph]);
                     page.drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+                    bmp.close();
+                    canvas.width = canvas.height = 0;
                 }
                 lastResult = { filename: 'imagenes_a_pdf.pdf', mime: 'application/pdf', bytes: await pdf.save() };
                 renderResultCard('mRes', `${images.length} imágenes incluidas`);
@@ -761,12 +789,7 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            pdfFile = fileIn.files?.[0] || null;
-            document.getElementById('mPickedName').textContent = pdfFile ? `Archivo: ${pdfFile.name}` : '';
-        };
+        bindSinglePdfPicker((file) => { pdfFile = file; });
         document.getElementById('mRunBtn').onclick = async () => {
             if (!pdfFile) return showToast('Selecciona un PDF.');
             const btn = document.getElementById('mRunBtn');
@@ -774,7 +797,7 @@
             try {
                 const fmt = document.getElementById('mImgFmt').value;
                 const dpi = Number(document.getElementById('mDpi').value);
-                const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await pdfFile.arrayBuffer()) }).promise;
+                const pdf = await openPdfJs(new Uint8Array(await pdfFile.arrayBuffer()));
                 const stem = pdfFile.name.replace(/\.pdf$/i, '');
                 const mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
                 const renderPage = async (p) => {
@@ -784,8 +807,7 @@
                     canvas.width = Math.max(1, Math.round(vp.width));
                     canvas.height = Math.max(1, Math.round(vp.height));
                     await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                    const dataUrl = canvas.toDataURL(mime, 0.92);
-                    return Uint8Array.from(atob(dataUrl.split(',')[1]), c => c.charCodeAt(0));
+                    return canvasToBytes(canvas, mime, 0.92);
                 };
                 if (pdf.numPages === 1) {
                     lastResult = { filename: `${stem}_pag_1.${fmt}`, mime, bytes: await renderPage(1) };
@@ -825,23 +847,19 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            pdfFile = fileIn.files?.[0] || null;
-            document.getElementById('mPickedName').textContent = pdfFile ? `Archivo: ${pdfFile.name}` : '';
-        };
+        bindSinglePdfPicker((file) => { pdfFile = file; });
         document.getElementById('mRunBtn').onclick = async () => {
             if (!pdfFile) return showToast('Selecciona un PDF.');
             const btn = document.getElementById('mRunBtn');
             btn.disabled = true; btn.textContent = 'Generando .docx...';
             try {
                 const mode = document.getElementById('mWordMode').value;
-                const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await pdfFile.arrayBuffer()) }).promise;
+                const pdf = await openPdfJs(new Uint8Array(await pdfFile.arrayBuffer()));
                 const stem = pdfFile.name.replace(/\.pdf$/i, '');
                 const zip = new window.JSZip();
                 const xmlEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 let bodyXml = '';
+                let extractedText = 0;
                 const mediaRels = [];
 
                 for (let p = 1; p <= pdf.numPages; p++) {
@@ -861,6 +879,7 @@
                         }
                         if (curLine.length) lines.push(curLine.join(' ').trim());
                         for (const line of lines.filter(Boolean)) {
+                            extractedText += line.length;
                             bodyXml += `<w:p><w:r><w:t xml:space="preserve">${xmlEsc(line)}</w:t></w:r></w:p>`;
                         }
                         if (p < pdf.numPages) bodyXml += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
@@ -870,21 +889,23 @@
                         canvas.width = Math.max(1, Math.round(vp.width));
                         canvas.height = Math.max(1, Math.round(vp.height));
                         await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                        const jpgUrl = canvas.toDataURL('image/jpeg', 0.88);
-                        const imgBytes = Uint8Array.from(atob(jpgUrl.split(',')[1]), c => c.charCodeAt(0));
+                        const imgBytes = canvasToBytes(canvas, 'image/jpeg', 0.88);
                         const mediaName = `page_${p}.jpg`;
                         const rId = `rId${p}`;
                         zip.file(`word/media/${mediaName}`, imgBytes);
                         mediaRels.push({ rId, target: `media/${mediaName}` });
-                        const emuW = 5486400;
-                        const emuH = Math.round(emuW * (canvas.height / canvas.width));
+                        const emuW = Math.round(Math.min(5486400, 8229600 * canvas.width / canvas.height));
+                        const emuH = Math.round(emuW * canvas.height / canvas.width);
                         bodyXml += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${emuW}" cy="${emuH}"/><wp:docPr id="${p}" name="${mediaName}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${p}" name="${mediaName}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emuW}" cy="${emuH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+                        if (p < pdf.numPages) bodyXml += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+                        canvas.width = canvas.height = 0;
                     }
                 }
+                if (mode === 'text' && !extractedText) throw new Error('Este PDF no tiene texto digital. Usa Réplica visual; el reconocimiento OCR no está incluido.');
                 zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
                 zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
                 zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${mediaRels.map(r => `<Relationship Id="${r.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${r.target}"/>`).join('')}</Relationships>`);
-                zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${bodyXml || '<w:p/>'}<w:sectPr/></w:body></w:document>`);
+                zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${bodyXml || '<w:p/>'}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`);
                 lastResult = { filename: `${stem}.docx`, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes: await zip.generateAsync({ type: 'uint8array' }) };
                 renderResultCard('mRes', `${pdf.numPages} páginas convertidas a Word`);
                 showToast('¡Word (.docx) generado!');
@@ -914,18 +935,8 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
         const canvas = document.getElementById('mPreviewCanvas');
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = async () => {
-            const f = fileIn.files?.[0];
-            if (!f) return;
-            fileName = f.name.replace(/\.[^.]+$/, '');
-            imgBitmap = await createImageBitmap(f);
-            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
-            canvas.getContext('2d').drawImage(imgBitmap, 0, 0);
-            canvas.style.display = 'block';
-        };
+        bindImagePreviewPicker(canvas, (bmp, stem) => { imgBitmap = bmp; fileName = stem; });
         document.getElementById('mRunBtn').onclick = () => {
             if (!imgBitmap) return showToast('Elige una imagen primero.');
             const sizes = Array.from(document.querySelectorAll('.mIcoSz:checked')).map(c => Number(c.value));
@@ -938,9 +949,7 @@
                 const scale = Math.min(sz / imgBitmap.width, sz / imgBitmap.height);
                 const dw = imgBitmap.width * scale, dh = imgBitmap.height * scale;
                 ctx.drawImage(imgBitmap, (sz - dw) / 2, (sz - dh) / 2, dw, dh);
-                const pngUrl = c.toDataURL('image/png');
-                const pngBytes = Uint8Array.from(atob(pngUrl.split(',')[1]), ch => ch.charCodeAt(0));
-                return { sz, pngBytes };
+                return { sz, pngBytes: canvasToBytes(c, 'image/png') };
             });
 
             const totalBytes = 6 + (16 * frames.length) + frames.reduce((a, b) => a + b.pngBytes.length, 0);
@@ -1024,19 +1033,9 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
         const canvas = document.getElementById('mPreviewCanvas');
         document.getElementById('mImgQual').oninput = (e) => { document.getElementById('mQualVal').textContent = e.target.value; };
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = async () => {
-            const f = fileIn.files?.[0];
-            if (!f) return;
-            fileName = f.name.replace(/\.[^.]+$/, '');
-            imgBitmap = await createImageBitmap(f);
-            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
-            canvas.getContext('2d').drawImage(imgBitmap, 0, 0);
-            canvas.style.display = 'block';
-        };
+        bindImagePreviewPicker(canvas, (bmp, stem) => { imgBitmap = bmp; fileName = stem; });
         document.getElementById('mRunBtn').onclick = () => {
             if (!imgBitmap) return showToast('Elige una imagen primero.');
             const fmt = document.getElementById('mImgFmt').value;
@@ -1055,9 +1054,7 @@
                 return showToast('¡Imagen BMP lista!');
             }
             const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
-            const url = work.toDataURL(mime, q);
-            const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
-            lastResult = { filename: `${fileName}.${fmt}`, mime, bytes };
+            lastResult = { filename: `${fileName}.${fmt}`, mime, bytes: canvasToBytes(work, mime, q) };
             renderResultCard('mRes', `${fmt.toUpperCase()} ${work.width}×${work.height}`);
             showToast('¡Imagen convertida!');
         };
@@ -1085,25 +1082,16 @@
                 <div id="mRes"></div>
             </div>`;
         bindBack();
-        const fileIn = document.getElementById('mFileIn');
         const canvas = document.getElementById('mPreviewCanvas');
         const swatch = document.getElementById('mColorSwatch');
         document.getElementById('mTol').oninput = (e) => { document.getElementById('mTolVal').textContent = e.target.value; };
-        document.getElementById('mPickBtn').onclick = () => fileIn.click();
-
-        fileIn.onchange = async () => {
-            const f = fileIn.files?.[0];
-            if (!f) return;
-            fileName = f.name.replace(/\.[^.]+$/, '');
-            imgBitmap = await createImageBitmap(f);
-            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(imgBitmap, 0, 0);
+        bindImagePreviewPicker(canvas, (bmp, stem, ctx) => {
+            imgBitmap = bmp;
+            fileName = stem;
             const p = ctx.getImageData(0, 0, 1, 1).data;
             pickedRgb = [p[0], p[1], p[2]];
             swatch.style.background = `rgb(${p[0]},${p[1]},${p[2]})`;
-            canvas.style.display = 'block';
-        };
+        });
 
         canvas.onclick = (ev) => {
             if (!imgBitmap) return;
@@ -1137,163 +1125,62 @@
             ctx.putImageData(imgData, 0, 0);
             canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
             canvas.getContext('2d').drawImage(work, 0, 0);
-            const pngUrl = work.toDataURL('image/png');
-            const bytes = Uint8Array.from(atob(pngUrl.split(',')[1]), c => c.charCodeAt(0));
-            lastResult = { filename: `${fileName}_transparente.png`, mime: 'image/png', bytes };
+            lastResult = { filename: `${fileName}_transparente.png`, mime: 'image/png', bytes: canvasToBytes(work, 'image/png') };
             renderResultCard('mRes', 'PNG transparente generado');
             showToast('¡Fondo eliminado!');
         };
     }
 
     // 11-14. VIDEO Y MÚSICA (YOUTUBE, TIKTOK, INSTAGRAM, FACEBOOK VÍA SERVIDOR PC/LAN)
-    function renderMedia(header, platform) {
-        const titles = {
-            youtube: 'Video y música (YouTube / Redes)',
-            tiktok: 'TikTok sin marca de agua',
-            instagram: 'Videos de Instagram',
-            facebook: 'Videos de Facebook',
-        };
-        const savedUrl = localStorage.getItem('documorph_lan_url') || '';
-        const sessionId = localStorage.getItem('documorph_lan_sid') || ('mob_' + Math.random().toString(16).slice(2, 18));
-        localStorage.setItem('documorph_lan_sid', sessionId);
+    let mediaRequest = null;
+    window.__androidBridgeResolve = (id, raw) => {
+        if (!mediaRequest || mediaRequest.id !== id) return;
+        let payload;
+        try { payload = JSON.parse(raw); } catch { return; }
+        const status = document.getElementById('mMediaStatus');
+        if ('progress' in payload) {
+            if (status) status.textContent = `${payload.stage} (${Math.max(0, Math.round(payload.progress))}%)`;
+            return;
+        }
+        if (status) status.textContent = payload.ok ? payload.location : payload.error;
+        showToast(payload.ok ? 'Archivo preparado en el teléfono' : (payload.error || 'Error al descargar'));
+        mediaRequest = null;
+        const button = document.getElementById('mMediaGoBtn');
+        if (button) { button.disabled = false; button.textContent = 'Descargar en este teléfono'; }
+    };
 
+    function renderMedia(header, platform) {
+        const titles = { youtube: 'Video y música', tiktok: 'Videos de TikTok', instagram: 'Videos de Instagram', facebook: 'Videos de Facebook' };
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
                 <h2>${escapeHtml(titles[platform] || 'Video y música')}</h2>
-                <p class="m-panel-desc">Pega el enlace HTTPS del video público. Esta función usa tu servidor DocuMorph Pro (PC en red Wi-Fi o Render) para procesar MP4 / MP3 con yt-dlp y FFmpeg.</p>
-
-                <div class="m-field">
-                    <label for="mMediaServer">Servidor DocuMorph Pro (PC LAN o Render)</label>
-                    <input id="mMediaServer" type="url" value="${escapeHtml(savedUrl)}" placeholder="http://192.168.1.50:8000">
-                </div>
-                <div class="m-field">
-                    <label for="mMediaUrl">Enlace del video</label>
-                    <input id="mMediaUrl" type="url" placeholder="https://...">
-                </div>
-                ${platform === 'youtube' ? `
-                <div class="m-field">
-                    <label for="mMediaFmt">Formato</label>
-                    <select id="mMediaFmt">
-                        <option value="mp4" selected>Video MP4</option>
-                        <option value="mp3">Audio MP3 (192 kbps + carátula)</option>
-                    </select>
-                </div>
-                <div class="m-field" id="mMediaQualWrap">
-                    <label for="mMediaQual">Calidad máxima</label>
-                    <select id="mMediaQual"><option value="720" selected>HD 720p</option><option value="1080">Full HD 1080p</option></select>
-                </div>` : ''}
-                <button type="button" class="m-primary-btn" id="mMediaGoBtn">Preparar y descargar</button>
-                <div id="mMediaStatus" class="m-panel-desc" style="margin-top:12px;"></div>
+                <p class="m-panel-desc">Descarga y convierte directamente en este teléfono. Necesita Internet, sin PC ni servidor. Mantén la aplicación abierta mientras termina. La disponibilidad depende del sitio y del video público.</p>
+                <div class="m-field"><label for="mMediaUrl">Enlace HTTPS del video</label><input id="mMediaUrl" type="url" placeholder="https://..." autocapitalize="off"></div>
+                <div class="m-field"><label for="mMediaFmt">Formato</label><select id="mMediaFmt"><option value="mp4">Video MP4</option><option value="mp3">Audio MP3 (192 kbps)</option></select></div>
+                <div class="m-field"><label for="mMediaQual">Calidad máxima de video</label><select id="mMediaQual"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option><option value="480">480p (menos espacio)</option></select></div>
+                <button type="button" class="m-primary-btn" id="mMediaGoBtn">Descargar en este teléfono</button>
+                <div id="mMediaStatus" class="m-panel-desc" role="status" aria-live="polite"></div>
             </div>`;
         bindBack();
-
-        const fmtEl = document.getElementById('mMediaFmt');
-        if (fmtEl) {
-            fmtEl.onchange = () => {
-                const qw = document.getElementById('mMediaQualWrap');
-                if (qw) qw.style.display = fmtEl.value === 'mp3' ? 'none' : 'block';
-            };
+        const button = document.getElementById('mMediaGoBtn');
+        if (mediaRequest) {
+            button.disabled = true;
+            document.getElementById('mMediaStatus').textContent = 'Hay una descarga en curso en el teléfono...';
         }
-
-        async function serverRequest(url, method, bodyObj) {
-            const bodyJson = bodyObj ? JSON.stringify(bodyObj) : '';
-            if (window.AndroidBridge && window.AndroidBridge.lanJsonRequest) {
-                const raw = window.AndroidBridge.lanJsonRequest(url, method, bodyJson, sessionId);
-                return JSON.parse(raw);
-            }
-            const res = await fetch(url, {
-                method,
-                headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
-                body: bodyJson || undefined,
-            });
-            return { ok: res.ok, status: res.status, body: await res.text() };
-        }
-
-        document.getElementById('mMediaGoBtn').onclick = async () => {
-            const base = (document.getElementById('mMediaServer').value || '').trim().replace(/\/+$/, '');
-            const videoUrl = (document.getElementById('mMediaUrl').value || '').trim();
-            const statusEl = document.getElementById('mMediaStatus');
-            const btn = document.getElementById('mMediaGoBtn');
-
-            if (!/^https?:\/\/.+/.test(base)) {
-                return showToast('Escribe la dirección de tu PC (abre DocuMorph Pro en tu PC con --lan).');
-            }
-            if (!/^https:\/\/.+/.test(videoUrl)) {
-                return showToast('Pega un enlace HTTPS válido.');
-            }
-            localStorage.setItem('documorph_lan_url', base);
-            btn.disabled = true; btn.textContent = 'Procesando en servidor...';
-            statusEl.textContent = 'Enviando enlace al servidor...';
-
+        button.onclick = () => {
+            const url = document.getElementById('mMediaUrl').value.trim();
+            if (!/^https:\/\//i.test(url)) return showToast('Pega un enlace HTTPS válido.');
+            if (!window.AndroidBridge?.downloadMedia) return showToast('Esta función necesita el APK Android actualizado.');
+            const id = 'media_' + Date.now();
+            mediaRequest = { id };
+            button.disabled = true;
+            button.textContent = 'Procesando en el teléfono...';
+            document.getElementById('mMediaStatus').textContent = 'Preparando motor local...';
             try {
-                const format = fmtEl ? fmtEl.value : 'mp4';
-                const quality = Number(document.getElementById('mMediaQual')?.value || 720);
-                const startRes = await serverRequest(`${base}/api/media/jobs`, 'POST', { url: videoUrl, format, quality });
-                if (!startRes.ok) {
-                    const err = (() => { try { return JSON.parse(startRes.body); } catch { return {}; } })();
-                    throw new Error(err.detail || startRes.error || `Error ${startRes.status}`);
-                }
-                const job = JSON.parse(startRes.body);
-                const jobId = job.id;
-
-                while (true) {
-                    await new Promise(r => setTimeout(r, 1200));
-                    const poll = await serverRequest(`${base}/api/media/jobs/${jobId}`, 'GET', null);
-                    if (!poll.ok) throw new Error('Se perdió la conexión con el servidor.');
-                    const st = JSON.parse(poll.body);
-                    statusEl.textContent = `${st.stage || 'Procesando'} (${st.progress || 0}%)`;
-                    if (st.state === 'done') {
-                        const dlUrl = `${base}${st.download_url}`;
-                        if (window.AndroidBridge && window.AndroidBridge.downloadRemoteFile) {
-                            const mime = format === 'mp3' ? 'audio/mpeg' : 'video/mp4';
-                            const dlRes = JSON.parse(window.AndroidBridge.downloadRemoteFile(dlUrl, st.filename || `media.${format}`, mime, sessionId));
-                            if (!dlRes.ok) throw new Error(dlRes.error || 'No se pudo descargar el archivo');
-                            statusEl.textContent = `Guardado en Descargas/DocuMorphPro/${dlRes.filename}`;
-                            showToast('¡Descarga completada!');
-                        } else {
-                            window.open(dlUrl, '_blank');
-                        }
-                        break;
-                    }
-                    if (st.state === 'error') {
-                        throw new Error(st.error || 'No se pudo descargar este video.');
-                    }
-                }
+                window.AndroidBridge.downloadMedia(id, url, document.getElementById('mMediaFmt').value, Number(document.getElementById('mMediaQual').value));
             } catch (e) {
-                statusEl.textContent = e.message || 'Error de conexión';
-                showToast(e.message || 'No se pudo completar');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Preparar y descargar';
+                window.__androidBridgeResolve(id, JSON.stringify({ ok: false, error: e.message }));
             }
-        };
-    }
-
-    // 15. CONECTAR A PC (SERVIDOR LAN)
-    function renderLanServer(header) {
-        const savedUrl = localStorage.getItem('documorph_lan_url') || 'http://192.168.1.10:8000';
-        workspaceEl.innerHTML = `${header}
-            <div class="m-panel">
-                <h2>Conectar a tu PC (LAN)</h2>
-                <p class="m-panel-desc">Si ejecutas DocuMorph Pro en tu PC (con <code>run.py --lan</code>), guarda la IP aquí para descargar videos/MP3 o abrir el panel web completo desde el teléfono.</p>
-                <div class="m-field">
-                    <label for="mLanUrl">Dirección del servidor</label>
-                    <input id="mLanUrl" type="url" value="${escapeHtml(savedUrl)}" placeholder="http://192.168.1.10:8000">
-                </div>
-                <button type="button" class="m-primary-btn" id="mSaveLanBtn">Guardar servidor</button>
-                <button type="button" class="m-primary-btn" style="background:#334155;margin-top:8px;" id="mConnectLanBtn">Abrir panel web completo en navegador</button>
-            </div>`;
-        bindBack();
-        document.getElementById('mSaveLanBtn').onclick = () => {
-            const url = (document.getElementById('mLanUrl').value || '').trim().replace(/\/+$/, '');
-            if (!/^https?:\/\/.+/.test(url)) return showToast('Escribe una URL http:// o https:// válida');
-            localStorage.setItem('documorph_lan_url', url);
-            showToast('Servidor guardado para Video y música');
-        };
-        document.getElementById('mConnectLanBtn').onclick = () => {
-            const url = (document.getElementById('mLanUrl').value || '').trim().replace(/\/+$/, '');
-            if (!/^https?:\/\/.+/.test(url)) return showToast('Escribe una URL http:// o https:// válida');
-            localStorage.setItem('documorph_lan_url', url);
-            window.location.href = url;
         };
     }
 })();

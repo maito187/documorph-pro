@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DocuMorph Pro | Unir y editar PDF, Word e imÃƒÂ¡genes</title>
-    <meta name="description" content="Une y edita PDF, convierte PDF a Word, crea iconos ICO, cambia formatos de imagen y elimina fondos. Archivos temporales separados por sesiÃƒÂ³n.">
+    <title>DocuMorph Pro | Unir y editar PDF, Word e imágenes</title>
+    <meta name="description" content="Une y edita PDF, convierte PDF a Word, crea iconos ICO, cambia formatos de imagen y elimina fondos. Archivos temporales separados por sesión.">
     <link rel="icon" type="image/jpeg" href="/assets/logo.jpg">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
 
     <header class="app-header">
         <div class="header-container">
-            <div class="brand" id="brandLogoBtn" role="button" title="Ir al catÃƒÂ¡logo principal">
+            <div class="brand" id="brandLogoBtn" role="button" title="Ir al catálogo principal">
                 <div class="logo-wrapper">
                     <img src="/assets/logo.jpg" alt="DocuMorph Pro Logo" class="brand-logo" id="headerLogo">
                     <span class="logo-pulse"></span>
@@ -32,7 +32,7 @@
                         <span class="brand-title">DocuMorph</span>
                         <span class="brand-badge">PRO</span>
                     </div>
-                    <span class="brand-subtitle">Unir y editar PDF Ã‚Â· Word e imÃƒÂ¡genes</span>
+                    <span class="brand-subtitle">Unir y editar PDF · Word e imágenes</span>
                 </div>
             </div>
 
@@ -55,7 +55,7 @@
                     Herramientas de Imagen
                     <span class="nav-live-dot"></span>
                 </button>
-                <button class="nav-btn nav-btn-highlight" id="navMedia">Video y mÃƒÂºsica <span class="nav-live-dot"></span></button>
+                <button class="nav-btn nav-btn-highlight" id="navMedia">Video y música <span class="nav-live-dot"></span></button>
             </nav>
 
             <div class="header-actions">
@@ -65,7 +65,7 @@
                         <polyline points="23 4 23 10 17 10"></polyline>
                         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                     </svg>
-                    <span class="update-label">v2.0.3</span>
+                    <span class="update-label">v2.0.4</span>
                 </button>
 
                 <button class="action-btn" id="btnOpenFolder" title="Abrir carpeta de archivos en tu computadora">
@@ -108,13 +108,13 @@
         <section class="update-section-banner" id="updateAvailableBanner" style="display: none;" aria-live="polite"></section>
 
         <!-- ============================================================
-             1. VISTA CATÃƒÂLOGO DE HERRAMIENTAS (ESTILO iLovePDF)
+             1. VISTA CATÁLOGO DE HERRAMIENTAS (ESTILO iLovePDF)
              ============================================================ -->
         <div id="catalogView">
             <section class="catalog-hero">
-                <h1 class="catalog-title">Tus documentos e imÃƒÂ¡genes, en un solo lugar</h1>
+                <h1 class="catalog-title">Tus documentos e imágenes, en un solo lugar</h1>
                 <p class="catalog-subtitle">
-                    Une y edita PDF, convierte PDF a Word, crea iconos, cambia formatos de imagen y elimina fondos. Empieza con las herramientas disponibles; las funciones futuras estÃƒÂ¡n marcadas como PrÃƒÂ³ximamente.
+                    Une y edita PDF, convierte PDF a Word, crea iconos, cambia formatos de imagen y elimina fondos. Empieza con las herramientas disponibles; las funciones futuras están marcadas como Próximamente.
                 </p>
 
                 <!-- Category Filters Bar -->
@@ -122,8 +122,8 @@
                     <div class="category-filters" id="categoryFilters">
                         <button class="filter-pill active" data-filter="available">Disponibles</button>
                         <button class="filter-pill" data-filter="all">Todos</button>
-                        <button class="filter-pill" data-filter="media">Video y mÃƒÂºsica</button>
-                        <button class="filter-pill" data-filter="imagenes">ImÃƒÂ¡genes</button>
+                        <button class="filter-pill" data-filter="media">Video y música</button>
+                        <button class="filter-pill" data-filter="imagenes">Imágenes</button>
                         <button class="filter-pill" data-filter="flujo">Flujos de trabajo</button>
                         <button class="filter-pill" data-filter="organizar">Ordenar PDF</button>
                         <button class="filter-pill" data-filter="optimizar">Optimizar PDF</button>
@@ -137,13 +137,13 @@
 
             <!-- Tools Grid -->
             <section class="tools-grid-section">
-                <div class="tools-grid" id="toolsGrid"><div class="tool-card active-tool" id="cardInstagram" data-category="media" data-tool="Videos de Instagram"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></div><h3 class="tool-title">Videos de Instagram</h3><p class="tool-desc">Pega el enlace de un video o reel pÃƒÂºblico y guÃƒÂ¡rdalo en MP4.</p></div><div class="tool-card active-tool" id="cardFacebook" data-category="media" data-tool="Videos de Facebook"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></div><h3 class="tool-title">Videos de Facebook</h3><p class="tool-desc">Pega el enlace de un video o reel pÃƒÂºblico y guÃƒÂ¡rdalo en MP4.</p></div><div class="tool-card active-tool" id="cardTikTok" data-category="media" data-tool="TikTok sin marca"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v12a4 4 0 1 1-4-4M14 3c0 4 3 6 6 6"/></svg></div><h3 class="tool-title">TikTok sin marca</h3><p class="tool-desc">Pega el enlace y descarga el video en MP4 sin marca de agua cuando estÃƒÂ© disponible.</p></div><div class="tool-card active-tool" id="cardMedia" data-category="media" data-tool="Video y mÃƒÂºsica"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></div><h3 class="tool-title">Video y mÃƒÂºsica</h3><p class="tool-desc">YouTube en MP4 o MP3 con carÃƒÂ¡tula y datos; videos sociales en MP4.</p></div>
+                <div class="tools-grid" id="toolsGrid"><div class="tool-card active-tool" id="cardInstagram" data-category="media" data-tool="Videos de Instagram"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></div><h3 class="tool-title">Videos de Instagram</h3><p class="tool-desc">Pega el enlace de un video o reel público y guárdalo en MP4.</p></div><div class="tool-card active-tool" id="cardFacebook" data-category="media" data-tool="Videos de Facebook"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></div><h3 class="tool-title">Videos de Facebook</h3><p class="tool-desc">Pega el enlace de un video o reel público y guárdalo en MP4.</p></div><div class="tool-card active-tool" id="cardTikTok" data-category="media" data-tool="TikTok sin marca"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v12a4 4 0 1 1-4-4M14 3c0 4 3 6 6 6"/></svg></div><h3 class="tool-title">TikTok sin marca</h3><p class="tool-desc">Pega el enlace y descarga el video en MP4 sin marca de agua cuando esté disponible.</p></div><div class="tool-card active-tool" id="cardMedia" data-category="media" data-tool="Video y música"><div class="card-top-indicator"><span class="active-badge-pill">Disponible</span></div><div class="tool-icon-box icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></div><h3 class="tool-title">Video y música</h3><p class="tool-desc">YouTube en MP4 o MP3 con carátula y datos; videos sociales en MP4.</p></div>
 
-                    <!-- CARD 1: PDF a Word (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 1: PDF a Word (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardPdfToWord" data-category="convertir flujo" data-tool="PDF a Word">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -151,14 +151,14 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 11l1.5 6 1.5-6 1.5 6 1.5-6"></path></svg>
                         </div>
                         <h3 class="tool-title">PDF a Word</h3>
-                        <p class="tool-desc">Convierte fÃƒÂ¡cilmente tus archivos PDF a DOCX de WORD editables.</p>
+                        <p class="tool-desc">Convierte fácilmente tus archivos PDF a DOCX de WORD editables.</p>
                     </div>
 
-                    <!-- CARD: Imagen a .ICO (Generador de Iconos para Programas - Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD: Imagen a .ICO (Generador de Iconos para Programas - ¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardImageToIco" data-category="imagenes convertir flujo" data-tool="Imagen a ICO">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -170,14 +170,14 @@
                             </svg>
                         </div>
                         <h3 class="tool-title">Imagen a .ICO</h3>
-                        <p class="tool-desc">Crea iconos .ICO con resoluciones de 16x16 a 256x256 para menÃƒÂºs de programas, barras y accesos directos.</p>
+                        <p class="tool-desc">Crea iconos .ICO con resoluciones de 16x16 a 256x256 para menús de programas, barras y accesos directos.</p>
                     </div>
 
-                    <!-- CARD: Quitar Fondo (Fondo Transparente - Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD: Quitar Fondo (Fondo Transparente - ¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardRemoveBg" data-category="imagenes editar optimizar" data-tool="Quitar Fondo">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -190,11 +190,11 @@
                         <p class="tool-desc">Elimina el fondo de logotipos, fotos e iconos y genera PNG transparentes con bordes suavizados.</p>
                     </div>
 
-                    <!-- CARD: Conversor de Formatos (JPG / PNG / WebP - Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD: Conversor de Formatos (JPG / PNG / WebP - ¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardConvertFormat" data-category="imagenes convertir" data-tool="Convertir Formato">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -206,14 +206,14 @@
                             </svg>
                         </div>
                         <h3 class="tool-title">JPG a PNG / WebP</h3>
-                        <p class="tool-desc">Convierte entre JPG, PNG, WebP y BMP con mÃƒÂ¡xima calidad y resoluciÃƒÂ³n intacta.</p>
+                        <p class="tool-desc">Convierte entre JPG, PNG, WebP y BMP con máxima calidad y resolución intacta.</p>
                     </div>
 
-                    <!-- CARD 2: Dividir PDF (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 2: Dividir PDF (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardSplitPdf" data-category="organizar flujo" data-tool="Dividir PDF">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -221,14 +221,14 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line></svg>
                         </div>
                         <h3 class="tool-title">Dividir PDF</h3>
-                        <p class="tool-desc">Extrae pÃƒÂ¡ginas elegidas a un nuevo PDF o separa cada pÃƒÂ¡gina en un archivo dentro de un ZIP.</p>
+                        <p class="tool-desc">Extrae páginas elegidas a un nuevo PDF o separa cada página en un archivo dentro de un ZIP.</p>
                     </div>
 
-                    <!-- CARD 3: Comprimir PDF (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 3: Comprimir PDF (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardCompressPdf" data-category="optimizar flujo" data-tool="Comprimir PDF">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -236,14 +236,14 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6m0 0v6m0-6L3 21m17-7h-6m0 0v6m0-6l7 7M4 10h6m0 0V4m0 6L3 3m17 7h-6m0 0V4m0 6l7-7"></path></svg>
                         </div>
                         <h3 class="tool-title">Comprimir PDF</h3>
-                        <p class="tool-desc">Reduce el peso de tu documento PDF con tres niveles de optimizaciÃƒÂ³n manteniendo la lectura.</p>
+                        <p class="tool-desc">Reduce el peso de tu documento PDF con tres niveles de optimización manteniendo la lectura.</p>
                     </div>
 
-                    <!-- CARD 4: Unir PDF (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 4: Unir PDF (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardMergePdf" data-category="organizar flujo" data-tool="Unir PDF">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -251,13 +251,13 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                         </div>
                         <h3 class="tool-title">Unir PDF</h3>
-                        <p class="tool-desc">Une mÃƒÂºltiples archivos PDF y ordÃƒÂ©nalos como prefieras con previsualizaciÃƒÂ³n rÃƒÂ¡pida.</p>
+                        <p class="tool-desc">Une múltiples archivos PDF y ordénalos como prefieras con previsualización rápida.</p>
                     </div>
 
                     <!-- CARD 5: PDF a PowerPoint (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="PDF a PowerPoint">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-red-orange">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
@@ -269,31 +269,31 @@
                     <!-- CARD 6: PDF a Excel (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="PDF a Excel">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-emerald">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8M8 17h8M12 9v8"></path></svg>
                         </div>
                         <h3 class="tool-title">PDF a Excel</h3>
-                        <p class="tool-desc">Extrae directamente datos de PDF a hojas de cÃƒÂ¡lculo Excel en pocos segundos.</p>
+                        <p class="tool-desc">Extrae directamente datos de PDF a hojas de cálculo Excel en pocos segundos.</p>
                     </div>
 
                     <!-- CARD 7: Word a PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="Word a PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-royal-blue">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 11l1.5 6 1.5-6 1.5 6 1.5-6"></path></svg>
                         </div>
                         <h3 class="tool-title">Word a PDF</h3>
-                        <p class="tool-desc">Convierte tus documentos WORD a PDF con la mÃƒÂ¡xima calidad y exactamente igual que el DOCX.</p>
+                        <p class="tool-desc">Convierte tus documentos WORD a PDF con la máxima calidad y exactamente igual que el DOCX.</p>
                     </div>
 
                     <!-- CARD 8: PowerPoint a PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="PowerPoint a PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-coral">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
@@ -305,20 +305,20 @@
                     <!-- CARD 9: Excel a PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="Excel a PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-teal">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8M8 17h8"></path></svg>
                         </div>
                         <h3 class="tool-title">Excel a PDF</h3>
-                        <p class="tool-desc">Convierte tus tablas EXCEL a PDF con las columnas ajustadas al ancho de la pÃƒÂ¡gina.</p>
+                        <p class="tool-desc">Convierte tus tablas EXCEL a PDF con las columnas ajustadas al ancho de la página.</p>
                     </div>
 
-                    <!-- CARD 10: Editar PDF (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 10: Editar PDF (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardEditPdf" data-category="editar" data-tool="Editar PDF">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -326,14 +326,14 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </div>
                         <h3 class="tool-title">Editar PDF</h3>
-                        <p class="tool-desc">AÃƒÂ±ade o cambia texto, dibuja, resalta, coloca imÃƒÂ¡genes y borra contenido del PDF.</p>
+                        <p class="tool-desc">Añade o cambia texto, dibuja, resalta, coloca imágenes y borra contenido del PDF.</p>
                     </div>
 
-                    <!-- CARD 11: PDF a JPG / PNG (Ã‚Â¡HABILITADO / ACTIVO!) -->
+                    <!-- CARD 11: PDF a JPG / PNG (¡HABILITADO / ACTIVO!) -->
                     <div class="tool-card active-tool" id="cardPdfToImages" data-category="convertir imagenes" data-tool="PDF a JPG / PNG">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
@@ -341,172 +341,172 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                         </div>
                         <h3 class="tool-title">PDF a JPG / PNG</h3>
-                        <p class="tool-desc">Convierte cada pÃƒÂ¡gina de tu PDF en imÃƒÂ¡genes JPG o PNG de alta nitidez (hasta 300 DPI).</p>
+                        <p class="tool-desc">Convierte cada página de tu PDF en imágenes JPG o PNG de alta nitidez (hasta 300 DPI).</p>
                     </div>
 
-                    <!-- CARD 12: JPG / PNG a PDF (Ã‚Â¡HABILITADO / ACTIVO!) -->
-                    <div class="tool-card active-tool" id="cardImagesToPdf" data-category="convertir imagenes flujo" data-tool="ImÃƒÂ¡genes a PDF">
+                    <!-- CARD 12: JPG / PNG a PDF (¡HABILITADO / ACTIVO!) -->
+                    <div class="tool-card active-tool" id="cardImagesToPdf" data-category="convertir imagenes flujo" data-tool="Imágenes a PDF">
                         <div class="card-top-indicator">
                             <span class="active-badge-pill">
-                                <span class="badge-sparkle">Ã¢Å¡Â¡</span>
+                                <span class="badge-sparkle">⚡</span>
                                 Disponible
                             </span>
                         </div>
                         <div class="tool-icon-box icon-yellow">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><circle cx="10" cy="12" r="2"></circle><path d="M14 16l-3-3-3 3"></path></svg>
                         </div>
-                        <h3 class="tool-title">ImÃƒÂ¡genes a PDF</h3>
-                        <p class="tool-desc">Combina hasta 30 imÃƒÂ¡genes JPG, PNG, WebP o BMP en un PDF ordenado con tamaÃƒÂ±o y mÃƒÂ¡rgenes.</p>
+                        <h3 class="tool-title">Imágenes a PDF</h3>
+                        <p class="tool-desc">Combina hasta 30 imágenes JPG, PNG, WebP o BMP en un PDF ordenado con tamaño y márgenes.</p>
                     </div>
 
                     <!-- CARD 13: Firmar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="editar seguridad" data-tool="Firmar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-indigo">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 19.5c0 .83-.67 1.5-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H12l7 7v9.5z"></path><path d="M12 3v7h7"></path><path d="M8 16c1.5-2 3.5-2 5 0"></path></svg>
                         </div>
                         <h3 class="tool-title">Firmar PDF</h3>
-                        <p class="tool-desc">Firma tÃƒÂº mismo o solicita firmas electrÃƒÂ³nicas legalmente vÃƒÂ¡lidas a otras personas.</p>
+                        <p class="tool-desc">Firma tú mismo o solicita firmas electrónicas legalmente válidas a otras personas.</p>
                     </div>
 
                     <!-- CARD 14: Marca de agua (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="editar" data-tool="Marca de agua">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-magenta">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path></svg>
                         </div>
                         <h3 class="tool-title">Marca de agua</h3>
-                        <p class="tool-desc">Elige una imagen o texto para insertarlo encima de un PDF. Elige posiciÃƒÂ³n, transparencia y tipografÃƒÂ­a.</p>
+                        <p class="tool-desc">Elige una imagen o texto para insertarlo encima de un PDF. Elige posición, transparencia y tipografía.</p>
                     </div>
 
                     <!-- CARD 15: Rotar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="organizar" data-tool="Rotar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-rose">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                         </div>
                         <h3 class="tool-title">Rotar PDF</h3>
-                        <p class="tool-desc">Rota tus PDF como quieras. Rota muchas pÃƒÂ¡ginas o documentos completos a la vez.</p>
+                        <p class="tool-desc">Rota tus PDF como quieras. Rota muchas páginas o documentos completos a la vez.</p>
                     </div>
 
                     <!-- CARD 16: HTML a PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="HTML a PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-lime">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                         </div>
                         <h3 class="tool-title">HTML a PDF</h3>
-                        <p class="tool-desc">Convierte pÃƒÂ¡ginas web en PDF. Copia y pega la direcciÃƒÂ³n de la pÃƒÂ¡gina que quieres convertir.</p>
+                        <p class="tool-desc">Convierte páginas web en PDF. Copia y pega la dirección de la página que quieres convertir.</p>
                     </div>
 
                     <!-- CARD 17: Desbloquear PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="seguridad" data-tool="Desbloquear PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-cyan">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
                         </div>
                         <h3 class="tool-title">Desbloquear PDF</h3>
-                        <p class="tool-desc">Quita la contraseÃƒÂ±a de los PDF y los desbloquea, asÃƒÂ­ podrÃƒÂ¡s usarlos para lo que quieras.</p>
+                        <p class="tool-desc">Quita la contraseña de los PDF y los desbloquea, así podrás usarlos para lo que quieras.</p>
                     </div>
 
                     <!-- CARD 18: Proteger PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="seguridad" data-tool="Proteger PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-sky">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         </div>
                         <h3 class="tool-title">Proteger PDF</h3>
-                        <p class="tool-desc">Protege PDF con contraseÃƒÂ±a. Encripta archivos PDF para evitar accesos no autorizados.</p>
+                        <p class="tool-desc">Protege PDF con contraseña. Encripta archivos PDF para evitar accesos no autorizados.</p>
                     </div>
 
                     <!-- CARD 19: Ordenar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="organizar" data-tool="Ordenar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-red">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
                         </div>
                         <h3 class="tool-title">Ordenar PDF</h3>
-                        <p class="tool-desc">Ordena las pÃƒÂ¡ginas de tu PDF como quieras. Elimina o aÃƒÂ±ade pÃƒÂ¡ginas a tu documento segÃƒÂºn necesites.</p>
+                        <p class="tool-desc">Ordena las páginas de tu PDF como quieras. Elimina o añade páginas a tu documento según necesites.</p>
                     </div>
 
                     <!-- CARD 20: PDF a PDF/A (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="PDF a PDF/A">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-slate">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><text x="8" y="16" font-size="6" font-family="sans-serif" font-weight="bold" fill="currentColor">/A</text></svg>
                         </div>
                         <h3 class="tool-title">PDF a PDF/A</h3>
-                        <p class="tool-desc">Transforma tu PDF a PDF/A, la versiÃƒÂ³n ISO estandarizada de PDF para archivar a largo plazo.</p>
+                        <p class="tool-desc">Transforma tu PDF a PDF/A, la versión ISO estandarizada de PDF para archivar a largo plazo.</p>
                     </div>
 
                     <!-- CARD 21: Reparar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="optimizar" data-tool="Reparar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-green">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
                         </div>
                         <h3 class="tool-title">Reparar PDF</h3>
-                        <p class="tool-desc">Repara PDF daÃƒÂ±ados y recupera datos de PDF corruptos. Arregla PDFs con nuestra herramienta.</p>
+                        <p class="tool-desc">Repara PDF dañados y recupera datos de PDF corruptos. Arregla PDFs con nuestra herramienta.</p>
                     </div>
 
-                    <!-- CARD 22: NÃƒÂºmeros de pÃƒÂ¡gina (Bloqueado) -->
-                    <div class="tool-card locked-tool" data-category="editar" data-tool="NÃƒÂºmeros de pÃƒÂ¡gina">
+                    <!-- CARD 22: Números de página (Bloqueado) -->
+                    <div class="tool-card locked-tool" data-category="editar" data-tool="Números de página">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-violet">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg>
                         </div>
-                        <h3 class="tool-title">NÃƒÂºmeros de pÃƒÂ¡gina</h3>
-                        <p class="tool-desc">AÃƒÂ±ade nÃƒÂºmeros de pÃƒÂ¡gina a un PDF. Escoge posiciÃƒÂ³n, dimensiones, formato y tipografÃƒÂ­a.</p>
+                        <h3 class="tool-title">Números de página</h3>
+                        <p class="tool-desc">Añade números de página a un PDF. Escoge posición, dimensiones, formato y tipografía.</p>
                     </div>
 
                     <!-- CARD 23: Escanear a PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="convertir" data-tool="Escanear a PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-orange">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"></path></svg>
                         </div>
                         <h3 class="tool-title">Escanear a PDF</h3>
-                        <p class="tool-desc">Captura escaneos de documentos desde tu dispositivo mÃƒÂ³vil y envÃƒÂ­alos instantÃƒÂ¡neamente al navegador.</p>
+                        <p class="tool-desc">Captura escaneos de documentos desde tu dispositivo móvil y envíalos instantáneamente al navegador.</p>
                     </div>
 
                     <!-- CARD 24: OCR PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="optimizar convertir" data-tool="OCR PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-emerald">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M7 7h10M9 17h6"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
                         </div>
                         <h3 class="tool-title">OCR PDF</h3>
-                        <p class="tool-desc">Convierte fÃƒÂ¡cilmente PDF escaneados en documentos PDF con texto seleccionable y editable.</p>
+                        <p class="tool-desc">Convierte fácilmente PDF escaneados en documentos PDF con texto seleccionable y editable.</p>
                     </div>
 
                     <!-- CARD 25: Comparar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="editar" data-tool="Comparar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-slate">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="9" height="18" rx="1"></rect><rect x="13" y="3" width="9" height="18" rx="1"></rect></svg>
@@ -518,7 +518,7 @@
                     <!-- CARD 26: Censurar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="seguridad" data-tool="Censurar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-navy">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line></svg>
@@ -530,39 +530,39 @@
                     <!-- CARD 27: Recortar PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="editar" data-tool="Recortar PDF">
                         <div class="card-top-indicator">
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-pink">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"></path><path d="M18 22V8a2 2 0 0 0-2-2H2"></path></svg>
                         </div>
                         <h3 class="tool-title">Recortar PDF</h3>
-                        <p class="tool-desc">Recorta los mÃƒÂ¡rgenes de pÃƒÂ¡gina de tu documento para ajustar el encuadre y quitar bordes vacÃƒÂ­os.</p>
+                        <p class="tool-desc">Recorta los márgenes de página de tu documento para ajustar el encuadre y quitar bordes vacíos.</p>
                     </div>
 
                     <!-- CARD 28: Resumir con IA (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="ia" data-tool="Resumir con IA">
                         <div class="card-top-indicator">
-                            <span class="new-tag">Ã‚Â¡Nuevo!</span>
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="new-tag">¡Nuevo!</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-ai">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                         </div>
                         <h3 class="tool-title">Resumir con IA</h3>
-                        <p class="tool-desc">Genera resÃƒÂºmenes ejecutivos, cuestionarios y anÃƒÂ¡lisis clave con Inteligencia Artificial.</p>
+                        <p class="tool-desc">Genera resúmenes ejecutivos, cuestionarios y análisis clave con Inteligencia Artificial.</p>
                     </div>
 
                     <!-- CARD 29: Traducir PDF (Bloqueado) -->
                     <div class="tool-card locked-tool" data-category="ia" data-tool="Traducir PDF">
                         <div class="card-top-indicator">
-                            <span class="new-tag">Ã‚Â¡Nuevo!</span>
-                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> PrÃƒÂ³ximamente</span>
+                            <span class="new-tag">¡Nuevo!</span>
+                            <span class="lock-pill"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Próximamente</span>
                         </div>
                         <div class="tool-icon-box icon-purple">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"></path></svg>
                         </div>
                         <h3 class="tool-title">Traducir PDF</h3>
-                        <p class="tool-desc">Traduce documentos PDF completos a mÃƒÂ¡s de 50 idiomas manteniendo el diseÃƒÂ±o original.</p>
+                        <p class="tool-desc">Traduce documentos PDF completos a más de 50 idiomas manteniendo el diseño original.</p>
                     </div>
 
                 </div>
@@ -591,19 +591,19 @@
             <section class="hero-section">
                 <div class="pill-badge">
                     <span class="badge-dot"></span>
-                    <span>Motor Inteligente de ConversiÃƒÂ³n Nativa DOCX</span>
+                    <span>Motor Inteligente de Conversión Nativa DOCX</span>
                 </div>
                 <h1 class="hero-title">
                     Convierte tus <span class="gradient-text-red">PDF</span> en documentos <span class="gradient-text-blue">Word</span> editables
                 </h1>
                 <p class="hero-desc">
-                    Convierte texto digital a Word editable o conserva cada pÃƒÂ¡gina como imagen con RÃƒÂ©plica visual. Revisa el resultado: la fidelidad depende del documento. Los archivos temporales se conservan durante 2 horas.
+                    Convierte texto digital a Word editable o conserva cada página como imagen con Réplica visual. Revisa el resultado: la fidelidad depende del documento. Los archivos temporales se conservan durante 2 horas.
                 </p>
             </section>
 
             <!-- Dropzone Container -->
             <section class="converter-card" id="dropzoneCard">
-                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Seleccionar archivos PDF, mÃƒÂ¡ximo 20 documentos de 50 MB por archivo">
+                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Seleccionar archivos PDF, máximo 20 documentos de 50 MB por archivo">
                     <input type="file" id="fileInput" accept=".pdf" multiple class="file-input-hidden" tabindex="-1" aria-label="Archivos PDF">
                     <div class="dropzone-visual">
                         <div class="icon-orb orb-pdf">
@@ -628,21 +628,21 @@
                         </div>
                     </div>
 
-                    <h2 class="dropzone-heading">Toca o arrastra tus archivos PDF aquÃƒÂ­</h2>
-                    <p class="dropzone-sub">MÃƒÂ¡ximo 20 documentos por lote Ã‚Â· 50 MB por archivo</p>
+                    <h2 class="dropzone-heading">Toca o arrastra tus archivos PDF aquí</h2>
+                    <p class="dropzone-sub">Máximo 20 documentos por lote · 50 MB por archivo</p>
 
                     <div class="dropzone-features">
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            Texto editable o rÃƒÂ©plica visual
+                            Texto editable o réplica visual
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            MÃƒÂºltiples archivos a la vez
+                            Múltiples archivos a la vez
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            SelecciÃƒÂ³n de pÃƒÂ¡ginas personalizada
+                            Selección de páginas personalizada
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -664,9 +664,9 @@
                             <span class="file-count-badge" id="queueCountBadge">1 archivo</span>
                         </div>
                         <div class="workspace-top-actions">
-                            <button class="btn-workspace-add" id="btnAddMore" title="AÃƒÂ±adir mÃƒÂ¡s archivos" type="button">
+                            <button class="btn-workspace-add" id="btnAddMore" title="Añadir más archivos" type="button">
                                 <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>AÃƒÂ±adir archivos</span>
+                                <span>Añadir archivos</span>
                             </button>
                             <button class="btn-workspace-clear" id="btnClearQueue" title="Vaciar todos los archivos" type="button">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -681,12 +681,12 @@
                 <!-- Floating Action Button for Adding More Files (Image 2) -->
                 <div class="fab-add-more-container" id="fabAddMoreContainer">
                     <div class="fab-tooltip" id="fabTooltip">
-                        <span>AÃƒÂ±adir mÃƒÂ¡s archivos</span>
+                        <span>Añadir más archivos</span>
                         <div class="fab-tooltip-arrow"></div>
                     </div>
                     <div class="fab-btn-wrap">
                         <span class="fab-count-badge" id="fabCountBadge">1</span>
-                        <button class="fab-red-btn" id="fabBtnAddMore" title="AÃƒÂ±adir mÃƒÂ¡s archivos" type="button">
+                        <button class="fab-red-btn" id="fabBtnAddMore" title="Añadir más archivos" type="button">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -711,7 +711,7 @@
                             </div>
                             <div class="notice-content-col">
                                 <p class="notice-text">
-                                    Detectamos un PDF escaneado. Se guardarÃƒÂ¡ como imÃƒÂ¡genes dentro de Word, sin texto editable. Puedes elegir <a href="javascript:void(0)" class="notice-ocr-link" id="linkSelectOcr">rÃƒÂ©plica visual</a> para todos los documentos. Esta versiÃƒÂ³n no incluye reconocimiento de texto (OCR).
+                                    Detectamos un PDF escaneado. Se guardará como imágenes dentro de Word, sin texto editable. Puedes elegir <a href="javascript:void(0)" class="notice-ocr-link" id="linkSelectOcr">réplica visual</a> para todos los documentos. Esta versión no incluye reconocimiento de texto (OCR).
                                 </p>
                             </div>
                         </div>
@@ -738,10 +738,10 @@
                                 </div>
                                 <div class="mode-card-content">
                                     <div class="mode-card-title-row">
-                                        <strong class="mode-card-title">RÃƒÂ©plica visual</strong>
-                                        <span class="badge-premium">ImÃƒÂ¡genes</span>
+                                        <strong class="mode-card-title">Réplica visual</strong>
+                                        <span class="badge-premium">Imágenes</span>
                                     </div>
-                                    <p class="mode-card-desc">Conserva la apariencia del PDF insertando cada pÃƒÂ¡gina como imagen en Word. El texto no es editable.</p>
+                                    <p class="mode-card-desc">Conserva la apariencia del PDF insertando cada página como imagen en Word. El texto no es editable.</p>
                                 </div>
                             </label>
                         </div>
@@ -765,13 +765,13 @@
                                 <span class="checkbox-text">Empaquetar todos en un archivo comprimido (.ZIP)</span>
                             </label>
                         </div>
-                        <p class="mode-explanation" id="modeExplanation">Texto editable para PDF digitales. Los escaneados se guardan como imÃƒÂ¡genes dentro de Word.</p>
+                        <p class="mode-explanation" id="modeExplanation">Texto editable para PDF digitales. Los escaneados se guardan como imágenes dentro de Word.</p>
                     </div>
 
                     <!-- Convert CTA Button -->
                     <div class="sidebar-action-wrap">
                         <button class="btn-convert-gradient" id="btnConvertAll" type="button">
-                            <span class="btn-convert-sparkle">Ã¢Å“Â¦</span>
+                            <span class="btn-convert-sparkle">✦</span>
                             <span id="convertBtnLabel">Convertir a Word (.docx)</span>
                             <svg class="convert-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -790,8 +790,8 @@
                         <img src="/assets/logo.jpg" alt="Icon" class="modal-center-icon">
                     </div>
 
-                    <h3 class="modal-title" id="progressTitle">Procesando conversiÃƒÂ³n...</h3>
-                    <p class="modal-subtitle" id="progressSubtitle">La conversiÃƒÂ³n estÃƒÂ¡ en curso. Puede tardar varios minutos segÃƒÂºn el tamaÃƒÂ±o y el contenido del PDF.</p>
+                    <h3 class="modal-title" id="progressTitle">Procesando conversión...</h3>
+                    <p class="modal-subtitle" id="progressSubtitle">La conversión está en curso. Puede tardar varios minutos según el tamaño y el contenido del PDF.</p>
 
                     <div class="progress-bar-wrapper">
                         <div class="progress-bar-fill" id="progressBarFill" style="width: 15%;"></div>
@@ -804,15 +804,15 @@
                         </div>
                         <div class="step-item" id="step2">
                             <span class="step-status-icon"></span>
-                            <span>ConversiÃƒÂ³n segÃƒÂºn el modo de cada documento</span>
+                            <span>Conversión según el modo de cada documento</span>
                         </div>
                         <div class="step-item" id="step3">
                             <span class="step-status-icon"></span>
-                            <span>GeneraciÃƒÂ³n de archivos Word</span>
+                            <span>Generación de archivos Word</span>
                         </div>
                         <div class="step-item" id="step4">
                             <span class="step-status-icon"></span>
-                            <span>PreparaciÃƒÂ³n de las descargas</span>
+                            <span>Preparación de las descargas</span>
                         </div>
                     </div>
                 </div>
@@ -825,7 +825,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
                     <div>
-                        <h3 class="success-title">Ã‚Â¡ConversiÃƒÂ³n Completada con Ãƒâ€°xito!</h3>
+                        <h3 class="success-title">¡Conversión Completada con Éxito!</h3>
                         <p class="success-desc">Descarga los archivos Word que se hayan generado correctamente.</p>
                     </div>
                 </div>
@@ -866,7 +866,7 @@
                         </div>
                     </button>
 
-                    <button class="result-action-card card-convert-more" id="btnConvertAnother" type="button" title="Iniciar nueva conversiÃƒÂ³n">
+                    <button class="result-action-card card-convert-more" id="btnConvertAnother" type="button" title="Iniciar nueva conversión">
                         <div class="action-card-icon-box">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
@@ -875,8 +875,8 @@
                             </svg>
                         </div>
                         <div class="action-card-text">
-                            <span class="action-card-title">Convertir MÃƒÂ¡s Archivos</span>
-                            <span class="action-card-sub">Iniciar nueva conversiÃƒÂ³n</span>
+                            <span class="action-card-title">Convertir Más Archivos</span>
+                            <span class="action-card-sub">Iniciar nueva conversión</span>
                         </div>
                     </button>
                 </div>
@@ -921,13 +921,13 @@
             <section class="hero-section" id="imgHeroSection">
                 <div class="pill-badge">
                     <span class="badge-dot"></span>
-                    <span id="imgPillText">Iconos multi-resoluciÃƒÂ³n para programas y menÃƒÂºs</span>
+                    <span id="imgPillText">Iconos multi-resolución para programas y menús</span>
                 </div>
                 <h1 class="hero-title" id="imgHeroTitle">
-                    Convierte imÃƒÂ¡genes a formato <span class="gradient-text-blue">.ICO</span> para tus programas
+                    Convierte imágenes a formato <span class="gradient-text-blue">.ICO</span> para tus programas
                 </h1>
                 <p class="hero-desc" id="imgHeroDesc">
-                    Genera archivos .ICO con todos los tamaÃƒÂ±os requeridos por Windows (16x16, 24x24, 32x32, 48x48, 64x64, 128x128 y 256x256) para menÃƒÂºs de aplicaciones, ejecutables y accesos directos.
+                    Genera archivos .ICO con todos los tamaños requeridos por Windows (16x16, 24x24, 32x32, 48x48, 64x64, 128x128 y 256x256) para menús de aplicaciones, ejecutables y accesos directos.
                 </p>
             </section>
 
@@ -945,13 +945,13 @@
                         </div>
                     </div>
 
-                    <h2 class="dropzone-heading" id="imgDropzoneHeading">Toca o arrastra tu imagen aquÃƒÂ­</h2>
-                    <p class="dropzone-sub">PNG, JPG, WebP, BMP, ICO, GIF y TIFF Ã‚Â· hasta 50 MB</p>
+                    <h2 class="dropzone-heading" id="imgDropzoneHeading">Toca o arrastra tu imagen aquí</h2>
+                    <p class="dropzone-sub">PNG, JPG, WebP, BMP, ICO, GIF y TIFF · hasta 50 MB</p>
 
                     <div class="dropzone-features">
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            Todos los tamaÃƒÂ±os de iconos Windows (16px a 256px)
+                            Todos los tamaños de iconos Windows (16px a 256px)
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -973,7 +973,7 @@
                         <div class="canvas-status-chip">
                             <span class="status-pulse-dot"></span>
                             <span class="status-text" id="imgCanvasStatus">Imagen cargada</span>
-                            <span class="file-count-badge" id="imgMetaBadge">PNG Ã¢â‚¬Â¢ 1024x1024</span>
+                            <span class="file-count-badge" id="imgMetaBadge">PNG • 1024x1024</span>
                         </div>
                         <div class="workspace-top-actions">
                             <button class="btn-workspace-add" id="btnChangeImage" title="Cargar otra imagen" type="button">
@@ -997,12 +997,12 @@
                         <div class="ico-preview-gallery" id="icoPreviewGallery">
                             <div class="gallery-title">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                <span>SimulaciÃƒÂ³n en vivo de tamaÃƒÂ±os Windows (.ICO)</span>
+                                <span>Simulación en vivo de tamaños Windows (.ICO)</span>
                             </div>
                             <div class="ico-sizes-row">
-                                <div class="ico-size-cell" title="16x16: MenÃƒÂº contextual y bandeja de sistema">
+                                <div class="ico-size-cell" title="16x16: Menú contextual y bandeja de sistema">
                                     <div class="ico-box-wrap checkerboard-bg"><canvas id="canvasIco16" width="16" height="16"></canvas></div>
-                                    <span class="ico-size-label">16px<br><small>MenÃƒÂº</small></span>
+                                    <span class="ico-size-label">16px<br><small>Menú</small></span>
                                 </div>
                                 <div class="ico-size-cell" title="24x24: Barra de herramientas">
                                     <div class="ico-box-wrap checkerboard-bg"><canvas id="canvasIco24" width="24" height="24"></canvas></div>
@@ -1036,8 +1036,8 @@
                             <div class="ai-banner-left">
                                 <div class="ai-status-pulse"></div>
                                 <div>
-                                    <strong class="ai-banner-title">DetecciÃƒÂ³n Inteligente de Persona / Sujeto</strong>
-                                    <p class="ai-banner-sub">Recorte automÃƒÂ¡tico segÃƒÂºn el motor local instalado. Revisa los bordes antes de descargar.</p>
+                                    <strong class="ai-banner-title">Detección Inteligente de Persona / Sujeto</strong>
+                                    <p class="ai-banner-sub">Recorte automático según el motor local instalado. Revisa los bordes antes de descargar.</p>
                                 </div>
                             </div>
                             <div class="ai-banner-actions">
@@ -1046,14 +1046,14 @@
                                     <span id="btnToggleAiOriginalLabel">Ver Original</span>
                                 </button>
                                 <button type="button" class="btn-ai-magic" id="btnQuickDetectPerson">
-                                    <span class="ai-magic-sparkle">Ã¢Å“Â¨</span>
+                                    <span class="ai-magic-sparkle">✨</span>
                                     <span id="btnQuickDetectPersonLabel">Detectar Persona con IA</span>
                                 </button>
                             </div>
                         </div>
 
                         <div class="removebg-info-banner" id="removebgInfoBanner" style="display: none;">
-                            <span class="banner-hint">Ã°Å¸â€™Â¡ Haz clic sobre la imagen para elegir el color de fondo. La vista previa es aproximada y reducida; el suavizado se aplica al archivo descargado.</span>
+                            <span class="banner-hint">💡 Haz clic sobre la imagen para elegir el color de fondo. La vista previa es aproximada y reducida; el suavizado se aplica al archivo descargado.</span>
                         </div>
                     </div>
                 </div>
@@ -1066,7 +1066,7 @@
                             <span id="imgSidebarPillTitle">DOCUMORPH ICON & IMAGE STUDIO</span>
                         </div>
                         <h2 class="sidebar-title" id="imgSidebarTitle">Opciones de Icono (.ICO)</h2>
-                        <p class="sidebar-subtitle" id="imgSidebarSubtitle">Personaliza las resoluciones y caracterÃƒÂ­sticas de tu archivo</p>
+                        <p class="sidebar-subtitle" id="imgSidebarSubtitle">Personaliza las resoluciones y características de tu archivo</p>
 
                         <!-- CONTROLS FOR: 1. ICO MODE -->
                         <div id="controlsIcoMode" class="img-mode-controls">
@@ -1089,7 +1089,7 @@
                                             <span class="custom-radio-circle"></span>
                                         </div>
                                     </div>
-                                    <p class="option-desc">Windows elegirÃƒÂ¡ el tamaÃƒÂ±o ÃƒÂ³ptimo para menÃƒÂºs, accesos directos, barra de tareas y explorador.</p>
+                                    <p class="option-desc">Windows elegirá el tamaño óptimo para menús, accesos directos, barra de tareas y explorador.</p>
                                 </label>
 
                                 <label class="sidebar-option-card" id="labelIcoPresetMenu">
@@ -1099,17 +1099,17 @@
                                         </div>
                                         <div class="option-title-wrap">
                                             <div class="option-title-row">
-                                                <strong class="option-title">MenÃƒÂºs y Bandeja Ligera</strong>
+                                                <strong class="option-title">Menús y Bandeja Ligera</strong>
                                                 <span class="option-badge-pro">Ligero</span>
                                             </div>
-                                            <span class="option-subtitle">16x16 y 24x24 px (MÃƒÂ­nimo peso en bytes)</span>
+                                            <span class="option-subtitle">16x16 y 24x24 px (Mínimo peso en bytes)</span>
                                         </div>
                                         <div class="option-radio-col">
                                             <input type="radio" name="icoPreset" id="radioIcoPresetMenu" value="menu" class="mode-radio-hidden">
                                             <span class="custom-radio-circle"></span>
                                         </div>
                                     </div>
-                                    <p class="option-desc">Ideal para menÃƒÂºs contextuales, botones pequeÃƒÂ±os de software y favicon de pÃƒÂ¡ginas web.</p>
+                                    <p class="option-desc">Ideal para menús contextuales, botones pequeños de software y favicon de páginas web.</p>
                                 </label>
                             </div>
 
@@ -1144,7 +1144,7 @@
                                             <span class="custom-radio-circle"></span>
                                         </div>
                                     </div>
-                                    <p class="option-desc">Intenta separar el sujeto del fondo. La precisiÃƒÂ³n depende de la imagen y del motor instalado.</p>
+                                    <p class="option-desc">Intenta separar el sujeto del fondo. La precisión depende de la imagen y del motor instalado.</p>
                                 </label>
 
                                 <!-- Option 2: Color / Chroma -->
@@ -1172,17 +1172,17 @@
                             <!-- Panel 1: AI Mode Options -->
                             <div id="panelBgAiOptions">
                                 <button type="button" class="btn-convert-gradient" id="btnTriggerAiDetect" style="width: 100%; margin-bottom: 14px; justify-content: center;">
-                                    <span class="btn-convert-sparkle">Ã¢Å“Â¨</span>
+                                    <span class="btn-convert-sparkle">✨</span>
                                     <span id="btnTriggerAiDetectLabel">Detectar Persona con IA Ahora</span>
                                 </button>
 
                                 <div class="control-group">
                                     <label class="control-label-row">
-                                        <span>PrecisiÃƒÂ³n de Silueta IA</span>
+                                        <span>Precisión de Silueta IA</span>
                                         <span class="control-val-badge" id="valAiIterations">Alta (5 pasadas)</span>
                                     </label>
                                     <input type="range" id="rangeAiIterations" min="3" max="8" value="5" class="custom-slider">
-                                    <span class="control-hint">NÃƒÂºmero de pasadas del motor local compatible. MÃƒÂ¡s pasadas pueden tardar mÃƒÂ¡s.</span>
+                                    <span class="control-hint">Número de pasadas del motor local compatible. Más pasadas pueden tardar más.</span>
                                 </div>
 
                                 <div class="control-group" style="margin-top: 14px;">
@@ -1190,7 +1190,7 @@
                                         <span>Suavizado de silueta (Antialiasing)</span>
                                     </label>
                                     <div class="segmented-control" id="segmentedAiFeather">
-                                        <button type="button" class="seg-btn" data-feather="0">NÃƒÂ­tido</button>
+                                        <button type="button" class="seg-btn" data-feather="0">Nítido</button>
                                         <button type="button" class="seg-btn active" data-feather="1">Suave (Recomendado)</button>
                                         <button type="button" class="seg-btn" data-feather="2">Ultra suave</button>
                                     </div>
@@ -1215,7 +1215,7 @@
                                     </label>
                                     <div class="color-sample-row">
                                         <button type="button" class="btn-color-sample active" data-color="auto" id="btnColorAuto">
-                                            <span>DetecciÃƒÂ³n automÃƒÂ¡tica (Bordes)</span>
+                                            <span>Detección automática (Bordes)</span>
                                         </button>
                                         <button type="button" class="btn-color-sample" data-color="#ffffff">Blanco</button>
                                         <button type="button" class="btn-color-sample" data-color="#000000">Negro</button>
@@ -1227,7 +1227,7 @@
                                         <span>Suavizado de bordes (al descargar)</span>
                                     </label>
                                     <div class="segmented-control" id="segmentedFeather">
-                                        <button type="button" class="seg-btn" data-feather="0">NÃƒÂ­tido (0px)</button>
+                                        <button type="button" class="seg-btn" data-feather="0">Nítido (0px)</button>
                                         <button type="button" class="seg-btn active" data-feather="1">Suave (1px)</button>
                                         <button type="button" class="seg-btn" data-feather="2">Ultra (2px)</button>
                                     </div>
@@ -1242,7 +1242,7 @@
                                     <label class="custom-checkbox-label" style="margin-top: 8px;">
                                         <input type="checkbox" id="chkInvertSelection">
                                         <span class="custom-checkbox"></span>
-                                        <span class="checkbox-text">Invertir selecciÃƒÂ³n (Conservar el color elegido y borrar lo demÃƒÂ¡s)</span>
+                                        <span class="checkbox-text">Invertir selección (Conservar el color elegido y borrar lo demás)</span>
                                     </label>
                                 </div>
                             </div>
@@ -1260,7 +1260,7 @@
                                 </button>
                                 <button type="button" class="format-chip" data-format="jpg">
                                     <strong>JPG</strong>
-                                    <small>CompresiÃƒÂ³n fotogrÃƒÂ¡fica</small>
+                                    <small>Compresión fotográfica</small>
                                 </button>
                                 <button type="button" class="format-chip" data-format="webp">
                                     <strong>WebP</strong>
@@ -1278,7 +1278,7 @@
 
                             <div class="control-group" id="groupFormatQuality" style="margin-top: 16px; display: none;">
                                 <label class="control-label-row">
-                                    <span>Calidad de compresiÃƒÂ³n</span>
+                                    <span>Calidad de compresión</span>
                                     <span class="control-val-badge" id="valQuality">95%</span>
                                 </label>
                                 <input type="range" id="rangeQuality" min="60" max="100" value="95" class="custom-slider">
@@ -1289,7 +1289,7 @@
                         <div class="sidebar-guarantee-card" style="margin-top: 20px;">
                             <div class="guarantee-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Procesamiento en el equipo de la aplicaciÃƒÂ³n</span>
+                                <span>Procesamiento en el equipo de la aplicación</span>
                             </div>
                             <div class="guarantee-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -1301,7 +1301,7 @@
                     <!-- Convert CTA Button -->
                     <div class="sidebar-action-wrap">
                         <button class="btn-convert-gradient" id="btnProcessImage" type="button">
-                            <span class="btn-convert-sparkle">Ã¢Å“Â¦</span>
+                            <span class="btn-convert-sparkle">✦</span>
                             <span id="btnProcessImageLabel">Generar y Descargar Icono .ICO</span>
                             <svg class="convert-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1333,13 +1333,13 @@
             <section class="hero-section">
                 <div class="pill-badge">
                     <span class="badge-dot"></span>
-                    <span>CombinaciÃƒÂ³n y Ensamblador de Documentos</span>
+                    <span>Combinación y Ensamblador de Documentos</span>
                 </div>
                 <h1 class="hero-title">
-                    Une mÃƒÂºltiples <span class="gradient-text-red">PDF</span> en un ÃƒÂºnico documento organizado
+                    Une múltiples <span class="gradient-text-red">PDF</span> en un único documento organizado
                 </h1>
                 <p class="hero-desc">
-                    Combina tus archivos PDF en el orden que prefieras. Se conservan el texto y las imÃƒÂ¡genes de las pÃƒÂ¡ginas; revisa el documento final antes de compartirlo.
+                    Combina tus archivos PDF en el orden que prefieras. Se conservan el texto y las imágenes de las páginas; revisa el documento final antes de compartirlo.
                 </p>
             </section>
 
@@ -1357,7 +1357,7 @@
                             </svg>
                         </div>
                     </div>
-                    <h2 class="dropzone-heading">Toca o arrastra tus archivos PDF aquÃƒÂ­ para unirlos</h2>
+                    <h2 class="dropzone-heading">Toca o arrastra tus archivos PDF aquí para unirlos</h2>
                     <p class="dropzone-sub">Selecciona de 2 a 20 documentos PDF (hasta 50 MB por archivo)</p>
                     <div class="dropzone-features">
                         <span class="feature-tag">
@@ -1366,11 +1366,11 @@
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            Conserva texto e imÃƒÂ¡genes
+                            Conserva texto e imágenes
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            Archivos separados por sesiÃƒÂ³n
+                            Archivos separados por sesión
                         </span>
                     </div>
                 </div>
@@ -1383,12 +1383,12 @@
                         <div class="canvas-status-chip">
                             <span class="status-pulse-dot"></span>
                             <span class="status-text" id="mergeCountText">2 archivos seleccionados</span>
-                            <span class="file-count-badge" id="mergePagesBadge">0 pÃƒÂ¡ginas</span>
+                            <span class="file-count-badge" id="mergePagesBadge">0 páginas</span>
                         </div>
                         <div class="workspace-top-actions">
-                            <button class="btn-workspace-add" id="btnMergeAddMore" type="button" title="AÃƒÂ±adir mÃƒÂ¡s documentos">
+                            <button class="btn-workspace-add" id="btnMergeAddMore" type="button" title="Añadir más documentos">
                                 <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>AÃƒÂ±adir mÃƒÂ¡s PDFs</span>
+                                <span>Añadir más PDFs</span>
                             </button>
                             <button class="btn-workspace-clear" id="btnMergeClear" type="button" title="Limpiar lista">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -1410,7 +1410,7 @@
                             <span class="brand-pill-dot"></span>
                             <span>DOCUMORPH PDF MERGER</span>
                         </div>
-                        <h2 class="sidebar-title">Opciones de UniÃƒÂ³n</h2>
+                        <h2 class="sidebar-title">Opciones de Unión</h2>
                         <p class="sidebar-subtitle">Personaliza el orden y nombre del archivo final</p>
 
                         <div class="control-group" style="margin-top: 16px;">
@@ -1423,18 +1423,18 @@
                         <div class="sidebar-guarantee-card" style="margin-top: 20px;">
                             <div class="guarantee-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Conserva enlaces, imÃƒÂ¡genes y texto vectorial</span>
+                                <span>Conserva enlaces, imágenes y texto vectorial</span>
                             </div>
                             <div class="guarantee-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>UniÃƒÂ³n ultrarrÃƒÂ¡pida sin compresiÃƒÂ³n destructiva</span>
+                                <span>Unión ultrarrápida sin compresión destructiva</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="sidebar-action-wrap">
                         <button class="btn-convert-gradient" id="btnExecuteMerge" type="button">
-                            <span class="btn-convert-sparkle">Ã¢Å“Â¦</span>
+                            <span class="btn-convert-sparkle">✦</span>
                             <span id="btnExecuteMergeLabel">Unir Archivos PDF</span>
                             <svg class="convert-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1449,9 +1449,9 @@
             <section class="results-section" id="mergeResultsSection" aria-labelledby="mergeResultTitle" tabindex="-1" style="display: none;">
                 <div class="merge-result-header">
                     <div>
-                        <p class="merge-result-eyebrow">UniÃƒÂ³n completada</p>
+                        <p class="merge-result-eyebrow">Unión completada</p>
                         <h2 id="mergeResultTitle">Todo en un solo PDF.</h2>
-                        <p class="merge-result-summary" id="mergeResultSummary">Tu documento estÃƒÂ¡ listo. DescÃƒÂ¡rgalo y sigue con lo que importa.</p>
+                        <p class="merge-result-summary" id="mergeResultSummary">Tu documento está listo. Descárgalo y sigue con lo que importa.</p>
                     </div>
                     <span class="merge-result-check" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4L19 6"/></svg>
@@ -1470,7 +1470,7 @@
                     </button>
                     <button class="merge-start-again" id="btnMergeAnother" type="button">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
-                        Unir mÃƒÂ¡s documentos
+                        Unir más documentos
                     </button>
                 </div>
             </section>
@@ -1499,14 +1499,14 @@
                     <span>Editor Visual e Interactivo de PDF</span>
                 </div>
                 <h1 class="hero-title">
-                    Edita, aÃƒÂ±ade texto, dibuja y resalta en tu <span class="gradient-text-red">PDF</span>
+                    Edita, añade texto, dibuja y resalta en tu <span class="gradient-text-red">PDF</span>
                 </h1>
                 <p class="hero-desc">
-                    AÃƒÂ±ade texto, dibuja, resalta, coloca imÃƒÂ¡genes y gira o elimina pÃƒÂ¡ginas.
+                    Añade texto, dibuja, resalta, coloca imágenes y gira o elimina páginas.
                 </p>
                 <div class="pdf-editor-mode-card">
                     <div><strong>Editar texto y borrar contenido</strong><p>Selecciona y reemplaza fragmentos digitales o elimina contenido de una zona. Los cambios de cada editor se guardan en copias separadas.</p></div>
-                    <button type="button" id="btnOpenTextPdfEditor" class="btn-secondary">Editar texto y borrar contenido Ã¢â€ â€™</button>
+                    <button type="button" id="btnOpenTextPdfEditor" class="btn-secondary">Editar texto y borrar contenido →</button>
                 </div>
             </section>
 
@@ -1523,19 +1523,19 @@
                         </div>
                     </div>
                     <h2 class="dropzone-heading">Toca o arrastra tu archivo PDF para editarlo</h2>
-                    <p class="dropzone-sub">Compatible con cualquier documento PDF digital o escaneado Ã‚Â· hasta 50 MB</p>
+                    <p class="dropzone-sub">Compatible con cualquier documento PDF digital o escaneado · hasta 50 MB</p>
                     <div class="dropzone-features">
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            InserciÃƒÂ³n de texto con fuente y color
+                            Inserción de texto con fuente y color
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            LÃƒÂ¡piz, rotulador resaltador y formas
+                            Lápiz, rotulador resaltador y formas
                         </span>
                         <span class="feature-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            Cubrir en blanco, rotar y eliminar pÃƒÂ¡ginas
+                            Cubrir en blanco, rotar y eliminar páginas
                         </span>
                     </div>
                 </div>
@@ -1553,11 +1553,11 @@
 
                         <!-- Page Nav Controls -->
                         <div class="editor-page-nav">
-                            <button type="button" class="btn-stage-control" id="btnPrevPage" title="PÃƒÂ¡gina anterior">
+                            <button type="button" class="btn-stage-control" id="btnPrevPage" title="Página anterior">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
                             </button>
-                            <span class="page-nav-indicator" id="spanPageNum">PÃƒÂ¡g. 1 / 1</span>
-                            <button type="button" class="btn-stage-control" id="btnNextPage" title="PÃƒÂ¡gina siguiente">
+                            <span class="page-nav-indicator" id="spanPageNum">Pág. 1 / 1</span>
+                            <button type="button" class="btn-stage-control" id="btnNextPage" title="Página siguiente">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </button>
                         </div>
@@ -1575,15 +1575,15 @@
 
                         <!-- Page Action Buttons -->
                         <div class="editor-page-actions">
-                            <button type="button" class="btn-stage-control" id="btnRotatePage" title="Girar pÃƒÂ¡gina 90Ã‚Â°">
+                            <button type="button" class="btn-stage-control" id="btnRotatePage" title="Girar página 90°">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                                 <span>Rotar</span>
                             </button>
-                            <button type="button" class="btn-stage-control btn-stage-danger" id="btnDeletePage" title="Eliminar esta pÃƒÂ¡gina">
+                            <button type="button" class="btn-stage-control btn-stage-danger" id="btnDeletePage" title="Eliminar esta página">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                 <span>Eliminar</span>
                             </button>
-                            <button type="button" class="btn-stage-control" id="btnUndoEdit" title="Deshacer ÃƒÂºltima anotaciÃƒÂ³n">
+                            <button type="button" class="btn-stage-control" id="btnUndoEdit" title="Deshacer última anotación">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
                                 <span>Deshacer</span>
                             </button>
@@ -1610,8 +1610,8 @@
                             <span class="brand-pill-dot"></span>
                             <span>DOCUMORPH PDF EDITOR</span>
                         </div>
-                        <h2 class="sidebar-title">Herramientas de EdiciÃƒÂ³n</h2>
-                        <p class="sidebar-subtitle">Selecciona una herramienta para interactuar en la pÃƒÂ¡gina</p>
+                        <h2 class="sidebar-title">Herramientas de Edición</h2>
+                        <p class="sidebar-subtitle">Selecciona una herramienta para interactuar en la página</p>
 
                         <!-- Tool Switcher Tabs -->
                         <div class="editor-tool-selector" id="editorToolSelector">
@@ -1621,7 +1621,7 @@
                             </button>
                             <button type="button" class="editor-tool-btn" data-edit-tool="draw" id="toolSelectDraw">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
-                                <span>LÃƒÂ¡piz</span>
+                                <span>Lápiz</span>
                             </button>
                             <button type="button" class="editor-tool-btn" data-edit-tool="highlight" id="toolSelectHighlight">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
@@ -1639,10 +1639,10 @@
 
                         <!-- Tool Options: Text -->
                         <div id="panelEditText" class="editor-tool-panel">
-                            <span class="tool-instruction-hint">Ã°Å¸â€™Â¡ Haz clic en cualquier lugar del documento para escribir texto.</span>
+                            <span class="tool-instruction-hint">💡 Haz clic en cualquier lugar del documento para escribir texto.</span>
                             <div class="control-group" style="margin-top: 12px;">
                                 <label class="control-label-row">
-                                    <span>TamaÃƒÂ±o de fuente</span>
+                                    <span>Tamaño de fuente</span>
                                     <span class="control-val-badge" id="valTextSize">16 pt</span>
                                 </label>
                                 <input type="range" id="rangeTextSize" min="10" max="42" value="16" class="custom-slider">
@@ -1664,7 +1664,7 @@
 
                         <!-- Tool Options: Draw & Highlight -->
                         <div id="panelEditDraw" class="editor-tool-panel" style="display: none;">
-                            <span class="tool-instruction-hint" id="drawInstructionHint">Ã°Å¸â€™Â¡ Haz clic y arrastra sobre la pÃƒÂ¡gina para dibujar libremente.</span>
+                            <span class="tool-instruction-hint" id="drawInstructionHint">💡 Haz clic y arrastra sobre la página para dibujar libremente.</span>
                             <div class="control-group" style="margin-top: 12px;">
                                 <label class="control-label-row">
                                     <span id="labelStrokeWidth">Grosor del trazo</span>
@@ -1699,7 +1699,7 @@
 
                         <!-- Tool Options: Image / Signature -->
                         <div id="panelEditImage" class="editor-tool-panel" style="display: none;">
-                            <span class="tool-instruction-hint">Ã°Å¸â€™Â¡ Sube una imagen de firma o sello y colÃƒÂ³cala donde desees.</span>
+                            <span class="tool-instruction-hint">💡 Sube una imagen de firma o sello y colócala donde desees.</span>
                             <input type="file" id="stampFileInput" accept="image/*" class="file-input-hidden">
                             <button type="button" class="btn-workspace-add" id="btnUploadStamp" style="margin-top: 12px; width: 100%; justify-content: center;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1723,7 +1723,7 @@
 
                     <div class="sidebar-action-wrap">
                         <button class="btn-convert-gradient" id="btnSaveEditedPdf" type="button">
-                            <span class="btn-convert-sparkle">Ã¢Å“Â¦</span>
+                            <span class="btn-convert-sparkle">✦</span>
                             <span>Guardar y Descargar PDF</span>
                             <svg class="convert-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1741,8 +1741,8 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
                     <div>
-                        <h3 class="success-title">Ã‚Â¡Documento PDF editado con ÃƒÂ©xito!</h3>
-                        <p class="success-desc">Se han aplicado tus anotaciones, textos, imÃƒÂ¡genes y cambios de pÃƒÂ¡ginas. Revisa la copia editada.</p>
+                        <h3 class="success-title">¡Documento PDF editado con éxito!</h3>
+                        <p class="success-desc">Se han aplicado tus anotaciones, textos, imágenes y cambios de páginas. Revisa la copia editada.</p>
                     </div>
                 </div>
 
@@ -1780,20 +1780,20 @@
         <div id="pdfTextEditorView" style="display: none;"></div>
         <section id="pdfToolsView" style="display: none;"></section>
 <section id="mediaView" style="display:none" aria-labelledby="mediaHeading">
-<button class="media-back" id="mediaBack" type="button">Ã¢â€ Â Todas las herramientas</button>
-<header class="media-hero"><span class="media-eyebrow">YOUTUBE Ã‚Â· TIKTOK Ã‚Â· INSTAGRAM Ã‚Â· FACEBOOK</span><h1 id="mediaHeading">Tus videos. Tu mÃƒÂºsica.</h1><p id="mediaSubtitle">Guarda videos en MP4 o crea MP3 con carÃƒÂ¡tula y datos.</p></header>
-<div class="media-panel"><div class="media-platforms"><button type="button" class="media-youtube" id="mediaYoutube" aria-pressed="true">Ã¢â€“Â¶ YouTube</button><button type="button" class="media-tiktok" id="mediaTikTok" aria-pressed="false">Ã¢â„¢Âª TikTok sin marca</button><button type="button" class="media-instagram" id="mediaInstagram" aria-pressed="false">Ã¢â€”Å½ Instagram</button><button type="button" class="media-facebook" id="mediaFacebook" aria-pressed="false">f Facebook</button></div>
-<form id="mediaForm"><label for="mediaUrl">Enlace del video</label><input id="mediaUrl" type="url" required maxlength="2048" placeholder="https://www.youtube.com/watch?v=Ã¢â‚¬Â¦" autocomplete="off" spellcheck="false"><p class="media-hint" id="mediaHint">Admite videos pÃƒÂºblicos de YouTube y enlaces de TikTok.</p>
-<fieldset class="media-formats"><legend>Ã‚Â¿QuÃƒÂ© quieres descargar?</legend><label><input type="radio" name="mediaFormat" value="mp4" checked><span><strong>Ã¢â€“Â» Video MP4</strong><small>Video con sonido</small></span></label><label><input type="radio" name="mediaFormat" value="mp3"><span><strong>Ã¢â„¢Â« Audio MP3</strong><small>192 kbps Ã‚Â· carÃƒÂ¡tula, tÃƒÂ­tulo y artista</small></span></label></fieldset>
+<button class="media-back" id="mediaBack" type="button">← Todas las herramientas</button>
+<header class="media-hero"><span class="media-eyebrow">YOUTUBE · TIKTOK · INSTAGRAM · FACEBOOK</span><h1 id="mediaHeading">Tus videos. Tu música.</h1><p id="mediaSubtitle">Guarda videos en MP4 o crea MP3 con carátula y datos.</p></header>
+<div class="media-panel"><div class="media-platforms"><button type="button" class="media-youtube" id="mediaYoutube" aria-pressed="true">▶ YouTube</button><button type="button" class="media-tiktok" id="mediaTikTok" aria-pressed="false">♪ TikTok sin marca</button><button type="button" class="media-instagram" id="mediaInstagram" aria-pressed="false">◎ Instagram</button><button type="button" class="media-facebook" id="mediaFacebook" aria-pressed="false">f Facebook</button></div>
+<form id="mediaForm"><label for="mediaUrl">Enlace del video</label><input id="mediaUrl" type="url" required maxlength="2048" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false"><p class="media-hint" id="mediaHint">Admite videos públicos de YouTube y enlaces de TikTok.</p>
+<fieldset class="media-formats"><legend>¿Qué quieres descargar?</legend><label><input type="radio" name="mediaFormat" value="mp4" checked><span><strong>▻ Video MP4</strong><small>Video con sonido</small></span></label><label><input type="radio" name="mediaFormat" value="mp3"><span><strong>♫ Audio MP3</strong><small>192 kbps · carátula, título y artista</small></span></label></fieldset>
 <div class="media-mp3-details" id="mediaMp3Details" hidden aria-live="polite">
 <div class="media-cover-preview" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="2" opacity=".34"/><circle cx="24" cy="24" r="5" fill="currentColor" opacity=".82"/><path d="M29 11v20.2a6.5 6.5 0 1 1-3-5.47V15l12-2.7v14.9a6.5 6.5 0 1 1-3-5.47V10.5L29 11Z" fill="currentColor"/></svg><span>MP3</span></div>
-<div class="media-mp3-copy"><span class="media-mp3-kicker">MP3 COMPLETO</span><strong>Tu mÃƒÂºsica, con su carÃƒÂ¡tula</strong><p>La miniatura del video se guardarÃƒÂ¡ como portada junto con el tÃƒÂ­tulo y el artista disponibles.</p><div class="media-mp3-tags" aria-label="Datos incluidos"><span>CarÃƒÂ¡tula</span><span>TÃƒÂ­tulo</span><span>Artista</span></div></div>
+<div class="media-mp3-copy"><span class="media-mp3-kicker">MP3 COMPLETO</span><strong>Tu música, con su carátula</strong><p>La miniatura del video se guardará como portada junto con el título y el artista disponibles.</p><div class="media-mp3-tags" aria-label="Datos incluidos"><span>Carátula</span><span>Título</span><span>Artista</span></div></div>
 </div>
-<div class="media-quality"><label for="mediaQuality">Calidad mÃƒÂ¡xima de video</label><select id="mediaQuality"><option value="720">HD Ã‚Â· 720p</option><option value="1080">Full HD Ã‚Â· 1080p</option></select></div>
-<button class="media-primary" id="mediaStart" type="submit">Ã¢â€ â€œ Preparar descarga</button>
+<div class="media-quality"><label for="mediaQuality">Calidad máxima de video</label><select id="mediaQuality"><option value="720">HD · 720p</option><option value="1080">Full HD · 1080p</option></select></div>
+<button class="media-primary" id="mediaStart" type="submit">↓ Preparar descarga</button>
 <p class="media-footnote" id="mediaFootnote">Hasta 2 horas y 512 MB por archivo. La calidad depende del video original.</p></form>
-<div class="media-progress" id="mediaProgress" hidden aria-live="polite"><strong id="mediaTitle"></strong><p id="mediaStage"></p><progress id="mediaBar" max="100" value="0" aria-label="Progreso de la descarga"></progress><button class="media-back" id="mediaCancel" type="button">Cancelar descarga</button><div id="mediaResult" hidden><a class="media-primary" id="mediaDownload">Ã¢â€ â€œ Guardar archivo</a><p id="mediaResultNote">TambiÃƒÂ©n lo encontrarÃƒÂ¡s en tu historial.</p></div></div>
-</div><p class="media-note" id="mediaNote">TikTok sin marca de agua: se utiliza la versiÃƒÂ³n limpia cuando la plataforma la ofrece. Si no estÃƒÂ¡ disponible, te avisaremos.</p>
+<div class="media-progress" id="mediaProgress" hidden aria-live="polite"><strong id="mediaTitle"></strong><p id="mediaStage"></p><progress id="mediaBar" max="100" value="0" aria-label="Progreso de la descarga"></progress><button class="media-back" id="mediaCancel" type="button">Cancelar descarga</button><div id="mediaResult" hidden><a class="media-primary" id="mediaDownload">↓ Guardar archivo</a><p id="mediaResultNote">También lo encontrarás en tu historial.</p></div></div>
+</div><p class="media-note" id="mediaNote">TikTok sin marca de agua: se utiliza la versión limpia cuando la plataforma la ofrece. Si no está disponible, te avisaremos.</p>
 </section>
     </main>
 
@@ -1807,7 +1807,7 @@
                     </div>
                     <div>
                         <h3 class="drawer-heading">Historial de Conversiones</h3>
-                        <span class="drawer-subheading">Archivos temporales de tu sesiÃƒÂ³n Ã‚Â· 2 horas</span>
+                        <span class="drawer-subheading">Archivos temporales de tu sesión · 2 horas</span>
                     </div>
                 </div>
                 <button class="btn-close-drawer" id="btnCloseDrawer" title="Cerrar historial" type="button">

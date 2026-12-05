@@ -1,24 +1,17 @@
 """Unión de PDF sin rasterizar páginas ni modificar los documentos originales."""
 
 import os
-import re
 import tempfile
 
 import pymupdf
 
+from app.file_utils import open_valid_pdf, reserve_unique_path, safe_stem
 
 MAX_MERGED_PAGES = 2000
 
 
 def _safe_output_name(output_name):
-    clean = str(output_name or "documentos_unidos.pdf").replace("\\", "/").rsplit("/", 1)[-1]
-    clean = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "_", clean).strip()
-    if clean.lower().endswith(".pdf"):
-        clean = clean[:-4]
-    clean = clean.strip(". ") or "documentos_unidos"
-    if re.match(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", clean, re.I):
-        clean = "_" + clean
-    return clean[:165] + ".pdf"
+    return safe_stem(output_name, "documentos_unidos", ".pdf", max_length=165) + ".pdf"
 
 
 def merge_pdfs(pdf_paths, output_dir, output_name=None):
@@ -33,35 +26,14 @@ def merge_pdfs(pdf_paths, output_dir, output_name=None):
     try:
         with pymupdf.open() as result:
             for position, source in enumerate(pdf_paths, 1):
-                try:
-                    document = pymupdf.open(source)
-                except (OSError, RuntimeError, ValueError) as exc:
-                    raise ValueError(f"No se pudo abrir el PDF número {position}. Vuelve a subirlo.") from exc
-                with document:
-                    if not document.is_pdf:
-                        raise ValueError(f"El documento número {position} no es un PDF válido.")
-                    if document.needs_pass:
-                        raise ValueError(f"El PDF número {position} está protegido con contraseña. Desbloquéalo primero.")
-                    if document.page_count == 0:
-                        raise ValueError(f"El PDF número {position} no contiene páginas.")
+                with open_valid_pdf(source, position=position) as document:
                     if result.page_count + document.page_count > MAX_MERGED_PAGES:
                         raise ValueError(f"El documento unido supera el máximo de {MAX_MERGED_PAGES} páginas.")
                     # Se copian los objetos PDF: texto, imágenes, tamaño, rotación y anotaciones.
                     result.insert_pdf(document, links=True, annots=True, widgets=True)
 
-            clean_name = _safe_output_name(output_name)
-            stem = os.path.splitext(clean_name)[0]
-            counter = 0
-            while True:
-                suffix = f"_{counter}" if counter else ""
-                candidate = os.path.join(output_dir, f"{stem}{suffix}.pdf")
-                try:
-                    with open(candidate, "xb"):
-                        pass
-                    destination = candidate
-                    break
-                except FileExistsError:
-                    counter += 1
+            stem = safe_stem(output_name, "documentos_unidos", ".pdf", max_length=165)
+            destination = reserve_unique_path(output_dir, stem, ".pdf")
 
             descriptor, staging = tempfile.mkstemp(prefix=".merge_", suffix=".tmp", dir=output_dir)
             os.close(descriptor)

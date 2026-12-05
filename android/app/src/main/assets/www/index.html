@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DocuMorph Pro Mobile</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,39 +12,39 @@
             <div class="m-logo">D</div>
             <div>
                 <div class="m-title">DocuMorph <span>PRO</span></div>
-                <div class="m-sub" id="mSubVersion">Offline Android Ã‚Â· v2.0.1</div>
+                <div class="m-sub" id="mSubVersion">Android autónomo · v2.0.4</div>
             </div>
         </div>
         <div class="m-header-actions">
-            <button type="button" class="m-icon-btn" id="mBtnUpdate" title="Buscar actualizaciones">Ã¢â€ Â»</button>
-            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema">Ã¢â€”Â</button>
+            <button type="button" class="m-icon-btn" id="mBtnUpdate" title="Buscar actualizaciones">↻</button>
+            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema">◐</button>
         </div>
     </header>
 
     <main class="m-main">
-        <!-- Apartado automÃƒÂ¡tico de actualizaciÃƒÂ³n -->
+        <!-- Apartado automático de actualización -->
         <section id="mUpdateBanner" class="m-update-banner" style="display: none;"></section>
 
-        <!-- CatÃƒÂ¡logo completo (todas las opciones disponibles) -->
+        <!-- Catálogo completo (todas las opciones disponibles) -->
         <section id="mCatalog">
             <div class="m-hero">
-                <span class="m-pill">14 herramientas activas en tu telÃƒÂ©fono</span>
-                <h1>Tus documentos, imÃƒÂ¡genes y videos, en un solo lugar</h1>
-                <p>Las herramientas de PDF e imÃƒÂ¡genes funcionan 100% sin conexiÃƒÂ³n en tu dispositivo.</p>
+                <span class="m-pill">14 herramientas · Sin PC ni servidor</span>
+                <h1>Tus documentos, imágenes y videos, en un solo lugar</h1>
+                <p>PDF e imágenes sin conexión. Videos y música con Internet, procesados en este teléfono.</p>
             </div>
 
             <div class="m-filters" id="mFilters" role="tablist" aria-label="Filtrar herramientas">
                 <button type="button" class="m-filter-pill active" data-filter="all">Todas (14)</button>
                 <button type="button" class="m-filter-pill" data-filter="pdf">PDF y Word</button>
-                <button type="button" class="m-filter-pill" data-filter="imagenes">ImÃƒÂ¡genes</button>
-                <button type="button" class="m-filter-pill" data-filter="media">Video y mÃƒÂºsica</button>
+                <button type="button" class="m-filter-pill" data-filter="imagenes">Imágenes</button>
+                <button type="button" class="m-filter-pill" data-filter="media">Video y música</button>
             </div>
 
             <div class="m-grid" id="mToolsGrid">
                 <button type="button" class="m-card" data-tool="pdf-to-word" data-cat="pdf">
                     <span class="m-tag">Word</span>
                     <strong>PDF a Word (.docx)</strong>
-                    <small>Texto editable o rÃƒÂ©plica visual de pÃƒÂ¡ginas.</small>
+                    <small>Texto editable o réplica visual de páginas.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="merge" data-cat="pdf">
                     <span class="m-tag red">PDF</span>
@@ -54,32 +54,32 @@
                 <button type="button" class="m-card" data-tool="split" data-cat="pdf">
                     <span class="m-tag orange">PDF</span>
                     <strong>Dividir PDF</strong>
-                    <small>Extrae rangos o separa cada pÃƒÂ¡gina en ZIP.</small>
+                    <small>Extrae rangos o separa cada página en ZIP.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="edit-pdf" data-cat="pdf">
                     <span class="m-tag purple">Editor</span>
                     <strong>Editar PDF</strong>
-                    <small>AÃƒÂ±ade texto, dibuja, firma, gira o borra pÃƒÂ¡ginas.</small>
+                    <small>Añade texto, dibuja, firma, gira o borra páginas.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="compress" data-cat="pdf">
                     <span class="m-tag green">Peso</span>
                     <strong>Comprimir PDF</strong>
-                    <small>Reduce el peso del PDF para enviar fÃƒÂ¡cil.</small>
+                    <small>Reduce el peso del PDF para enviar fácil.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="pdf-to-images" data-cat="pdf imagenes">
                     <span class="m-tag cyan">JPG/PNG</span>
                     <strong>PDF a JPG / PNG</strong>
-                    <small>Exporta cada pÃƒÂ¡gina del PDF a PNG o JPG.</small>
+                    <small>Exporta cada página del PDF a PNG o JPG.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="images-to-pdf" data-cat="pdf imagenes">
                     <span class="m-tag amber">Fotos</span>
-                    <strong>ImÃƒÂ¡genes a PDF</strong>
-                    <small>Une fotos de la galerÃƒÂ­a en un ÃƒÂºnico PDF.</small>
+                    <strong>Imágenes a PDF</strong>
+                    <small>Une fotos de la galería en un único PDF.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="image-ico" data-cat="imagenes">
                     <span class="m-tag">Icono</span>
                     <strong>Imagen a .ICO</strong>
-                    <small>Crea iconos Windows multi-resoluciÃƒÂ³n (16Ã¢â‚¬â€œ256px).</small>
+                    <small>Crea iconos Windows multi-resolución (16–256px).</small>
                 </button>
                 <button type="button" class="m-card" data-tool="image-format" data-cat="imagenes">
                     <span class="m-tag amber">Formato</span>
@@ -93,36 +93,30 @@
                 </button>
                 <button type="button" class="m-card" data-tool="media-youtube" data-cat="media">
                     <span class="m-tag red">MP4/MP3</span>
-                    <strong>Video y mÃƒÂºsica</strong>
-                    <small>YouTube en MP4 o MP3, mÃƒÂ¡s redes sociales.</small>
+                    <strong>Video y música</strong>
+                    <small>YouTube en MP4 o MP3, más redes sociales.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="media-tiktok" data-cat="media">
                     <span class="m-tag cyan">MP4</span>
-                    <strong>TikTok sin marca</strong>
-                    <small>Descarga MP4 limpio usando tu servidor PC.</small>
+                    <strong>Videos de TikTok</strong>
+                    <small>Descarga MP4 directamente en tu teléfono.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="media-instagram" data-cat="media">
                     <span class="m-tag purple">Reels</span>
                     <strong>Videos de Instagram</strong>
-                    <small>Reels y publicaciones pÃƒÂºblicas en MP4.</small>
+                    <small>Reels y publicaciones públicas en MP4.</small>
                 </button>
                 <button type="button" class="m-card" data-tool="media-facebook" data-cat="media">
                     <span class="m-tag">Video</span>
                     <strong>Videos de Facebook</strong>
-                    <small>Reels, Watch y enlaces pÃƒÂºblicos en MP4.</small>
+                    <small>Reels, Watch y enlaces públicos en MP4.</small>
                 </button>
             </div>
 
-            <button type="button" class="m-lan-bar" data-tool="lan-server" id="mLanConfigCard">
-                <div>
-                    <strong>Servidor PC / LAN (Opcional)</strong>
-                    <small id="mLanBarStatus">Conecta el telÃƒÂ©fono a tu PC para descargar videos/MP3 o abrir el panel web completo.</small>
-                </div>
-                <span>Ã¢Å¡â„¢</span>
-            </button>
+
         </section>
 
-        <!-- ÃƒÂrea de herramienta activa -->
+        <!-- Área de herramienta activa -->
         <section id="mWorkspace" style="display: none;"></section>
     </main>
 

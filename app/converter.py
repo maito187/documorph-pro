@@ -428,9 +428,9 @@ def edit_pdf(pdf_path, output_dir, output_name=None, page_annotations=None, dele
     if (not isinstance(deleted_pages, list) or len(deleted_pages) > 2000
             or any(type(p) is not int or p < 0 for p in deleted_pages)):
         raise ValueError("La selección de páginas para eliminar no es válida.")
-    from app.pdf_merge import _safe_output_name
+    from app.file_utils import safe_stem
     raw_name = output_name or os.path.splitext(strip_uuid_prefix(os.path.basename(pdf_path)))[0] + "_editado.pdf"
-    clean_name = _safe_output_name(raw_name)
+    clean_name = safe_stem(raw_name, "documento_editado", ".pdf", max_length=165) + ".pdf"
     os.makedirs(output_dir, exist_ok=True)
     destination = staging = None
     completed = False

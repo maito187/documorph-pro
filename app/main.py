@@ -25,6 +25,7 @@ from app.converter import (
     inspect_pdf, convert_pdf_to_docx, create_zip_archive,
     render_pdf_page, edit_pdf as edit_pdf_legacy,
 )
+from app.file_utils import reserve_unique_path, sanitize_filename
 from app.image_tools import convert_to_ico, convert_image_format, remove_background
 from app.pdf_merge import merge_pdfs
 from app.pdf_editor import inspect_editor_page, render_editor_page, edit_pdf
@@ -110,26 +111,6 @@ UPLOADED_FILES: Dict[str, Dict[str, Any]] = {}
 # ============================================================
 # FUNCIONES DE SEGURIDAD Y AISLAMIENTO DE SESIÓN ANÓNIMA
 # ============================================================
-
-def sanitize_filename(filename: str, fallback_ext: str = "") -> str:
-    """
-    Sanitiza nombres de archivo para prevenir ataques de Path Traversal (ej. ../../)
-    y caracteres peligrosos en el sistema de archivos.
-    """
-    if not filename:
-        return f"documento_{uuid.uuid4().hex[:8]}{fallback_ext}"
-    clean = filename.replace("\\", "/").rsplit("/", 1)[-1]
-    clean = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "_", clean).strip()
-    if fallback_ext and clean.lower().endswith(fallback_ext.lower()):
-        clean = clean[:-len(fallback_ext)]
-    clean = clean.strip(". ")
-    if not clean:
-        clean = "documento" if fallback_ext else f"documento_{uuid.uuid4().hex[:8]}"
-    if re.match(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", clean, re.I):
-        clean = "_" + clean
-    if fallback_ext:
-        return clean[:180 - len(fallback_ext)] + fallback_ext
-    return clean[:180]
 
 
 def get_or_create_session(request: Request, response: Response) -> str:
@@ -908,17 +889,8 @@ async def process_image(request, response, file, suffix, converter, **options):
 
 def convert_image_atomically(converter, source, directory, raw_name, suffix, options):
     """Publica la imagen solo cuando el conversor ha terminado correctamente."""
-    counter = 0
-    while True:
-        number = f"_{counter}" if counter else ""
-        out_name = f"{raw_name}{number}{suffix}"
-        destination = os.path.join(directory, out_name)
-        try:
-            with open(destination, "xb"):
-                pass
-            break
-        except FileExistsError:
-            counter += 1
+    destination = reserve_unique_path(directory, raw_name, suffix)
+    out_name = os.path.basename(destination)
     staging = destination + "." + uuid.uuid4().hex + ".tmp"
     completed = False
     try:
