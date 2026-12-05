@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.JsPromptResult
@@ -64,7 +65,23 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private val mediaBusy = AtomicBoolean(false)
+    private val apkUpdateBusy = AtomicBoolean(false)
     private val mediaEngineLock = Any()
+    private var pendingApkUpdateFile: File? = null
+
+    private val unknownSourcesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val apkFile = pendingApkUpdateFile ?: return@registerForActivityResult
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
+            pendingApkUpdateFile = null
+            launchApkInstallIntent(apkFile)
+        } else {
+            deliverUpdateCallback(
+                JSONObject().put("ok", false).put("error", "Permiso para instalar APKs desactivado en Ajustes.")
+            )
+        }
+    }
 
     @Volatile
     private var activeMediaProcessId: String? = null
@@ -403,15 +420,15 @@ class MainActivity : AppCompatActivity() {
 
             val temp = File.createTempFile("ytdlp-upd-", ".tmp", cacheDir)
             try {
-                val conn = (URL("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp")
-                    .openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000
-                    readTimeout = 30_000
-                    setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersionSafe()}")
-                }
+                val conn = openFollowedHttpStream(
+                    "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp",
+                    connectTimeoutMs = 10_000,
+                    readTimeoutMs = 30_000
+                )
                 conn.inputStream.use { input ->
                     FileOutputStream(temp).use { output -> input.copyTo(output) }
                 }
+                conn.disconnect()
                 if (temp.length() < MIN_YTDLP_BYTES || !isValidYtdlpBinary(temp)) return false
 
                 val target = ytdlpBinaryFile()
@@ -433,16 +450,118 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchLatestReleaseTag(latestUrl: String): String? {
-        val conn = (URL(latestUrl).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = false
-            requestMethod = "HEAD"
-            connectTimeout = 5_000
-            readTimeout = 5_000
-            setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersionSafe()}")
+        for (method in listOf("HEAD", "GET")) {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(latestUrl).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
+                    requestMethod = method
+                    connectTimeout = 6_000
+                    readTimeout = 6_000
+                    setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersionSafe()}")
+                }
+                val location = conn.getHeaderField("Location").orEmpty()
+                val tag = Regex("""/tag/([^/?#]+)""").find(location)?.groupValues?.getOrNull(1)
+                if (!tag.isNullOrBlank()) return tag
+            } catch (_: Exception) {
+            } finally {
+                conn?.disconnect()
+            }
         }
-        val location = conn.getHeaderField("Location").orEmpty()
-        conn.disconnect()
-        return Regex("""/tag/([^/?#]+)""").find(location)?.groupValues?.getOrNull(1)
+        return null
+    }
+
+    private fun openFollowedHttpStream(
+        rawUrl: String,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int
+    ): HttpURLConnection {
+        var currentUrl = rawUrl
+        val userAgent = "DocuMorphPro-Android/${getAppVersionSafe()}"
+        for (hop in 0..6) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                setRequestProperty("User-Agent", userAgent)
+            }
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val next = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (next.isNullOrBlank()) throw IllegalStateException("Redirección vacía ($code)")
+                currentUrl = URL(URL(currentUrl), next).toString()
+                continue
+            }
+            if (code !in 200..299) {
+                conn.disconnect()
+                throw IllegalStateException("GitHub respondió HTTP $code")
+            }
+            return conn
+        }
+        throw IllegalStateException("Demasiadas redirecciones al descargar")
+    }
+
+    private fun deliverUpdateCallback(payload: JSONObject) {
+        val payloadJson = JSONObject.quote(payload.toString())
+        runOnUiThread {
+            if (isDestroyed || isFinishing) return@runOnUiThread
+            webView.evaluateJavascript(
+                "window.__androidUpdateResolve && window.__androidUpdateResolve($payloadJson);",
+                null
+            )
+        }
+    }
+
+    private fun launchApkInstallIntent(apkFile: File) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            pendingApkUpdateFile = apkFile
+            runOnUiThread {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Activa 'Permitir desde esta fuente' para DocuMorph Pro y regresa",
+                    Toast.LENGTH_LONG
+                ).show()
+                deliverUpdateCallback(
+                    JSONObject().put("progress", 100.0).put("stage", "Esperando permiso de instalación...")
+                )
+                try {
+                    unknownSourcesLauncher.launch(
+                        Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                } catch (_: Exception) {
+                    pendingApkUpdateFile = null
+                    deliverUpdateCallback(
+                        JSONObject().put("ok", false).put("error", "No se pudo abrir Ajustes para permitir la instalación.")
+                    )
+                }
+            }
+            return
+        }
+
+        val uri = FileProvider.getUriForFile(
+            this@MainActivity,
+            "${packageName}.fileprovider",
+            apkFile
+        )
+        runOnUiThread {
+            try {
+                deliverUpdateCallback(JSONObject().put("ok", true))
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(installIntent)
+            } catch (e: Exception) {
+                deliverUpdateCallback(
+                    JSONObject().put("ok", false).put("error", "No se pudo abrir el instalador: ${e.message}")
+                )
+            }
+        }
     }
 
     private fun isValidYtdlpBinary(file: File): Boolean {
@@ -626,33 +745,54 @@ class MainActivity : AppCompatActivity() {
             if (!apkUrl.startsWith("https://github.com/maito187/documorph-pro/releases/download/") ||
                 !apkUrl.lowercase().endsWith(".apk")
             ) {
-                runOnUiThread {
-                    Toast.makeText(this@MainActivity, "URL de actualización no autorizada", Toast.LENGTH_SHORT).show()
-                }
+                deliverUpdateCallback(
+                    JSONObject().put("ok", false).put("error", "URL de actualización no autorizada")
+                )
+                return
+            }
+            if (!apkUpdateBusy.compareAndSet(false, true)) {
+                deliverUpdateCallback(
+                    JSONObject().put("ok", false).put("error", "Ya se está descargando la actualización.")
+                )
                 return
             }
 
-            runOnUiThread {
-                Toast.makeText(this@MainActivity, "Descargando actualización APK...", Toast.LENGTH_LONG).show()
-            }
+            deliverUpdateCallback(JSONObject().put("progress", 0.0).put("stage", "Conectando con GitHub..."))
 
             Thread {
+                var conn: HttpURLConnection? = null
                 try {
                     val sharedDir = File(cacheDir, "shared")
                     sharedDir.mkdirs()
                     val apkFile = File(sharedDir, "DocuMorphPro-Update.apk")
                     if (apkFile.exists()) apkFile.delete()
 
-                    val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15000
-                        readTimeout = 120000
-                        instanceFollowRedirects = true
-                        setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersion()}")
-                    }
+                    conn = openFollowedHttpStream(apkUrl, connectTimeoutMs = 15_000, readTimeoutMs = 120_000)
+                    val totalBytes = conn.contentLengthLong
+                    var downloaded = 0L
+                    var lastReportedPct = -1
+                    val buffer = ByteArray(64 * 1024)
+
                     conn.inputStream.use { input ->
                         FileOutputStream(apkFile).use { output ->
-                            input.copyTo(output)
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                output.write(buffer, 0, read)
+                                downloaded += read
+                                val pct = if (totalBytes > 0) ((downloaded * 100.0) / totalBytes).toInt().coerceIn(0, 99) else -1
+                                if (pct != lastReportedPct && (pct < 0 || pct % 4 == 0)) {
+                                    lastReportedPct = pct
+                                    val label = if (pct >= 0) "Descargando APK ($pct%)" else "Descargando APK (${downloaded / (1024 * 1024)} MB)"
+                                    deliverUpdateCallback(JSONObject().put("progress", pct.toDouble()).put("stage", label))
+                                }
+                            }
                         }
+                    }
+
+                    if (apkFile.length() < 10_000_000L || !isValidYtdlpBinary(apkFile)) {
+                        apkFile.delete()
+                        throw IllegalStateException("El archivo APK descargado está incompleto o dañado.")
                     }
 
                     val expected = expectedSha256.trim().removePrefix("sha256:").lowercase()
@@ -661,27 +801,17 @@ class MainActivity : AppCompatActivity() {
                         throw SecurityException("Verificación SHA-256 fallida")
                     }
 
-                    val uri = FileProvider.getUriForFile(
-                        this@MainActivity,
-                        "${packageName}.fileprovider",
-                        apkFile
-                    )
-                    runOnUiThread {
-                        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                            setDataAndType(uri, "application/vnd.android.package-archive")
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        startActivity(installIntent)
-                    }
+                    deliverUpdateCallback(JSONObject().put("progress", 100.0).put("stage", "Abriendo instalador..."))
+                    launchApkInstallIntent(apkFile)
                 } catch (e: Exception) {
+                    val msg = "No se pudo actualizar el APK: ${e.message ?: "Error de descarga"}"
+                    deliverUpdateCallback(JSONObject().put("ok", false).put("error", msg))
                     runOnUiThread {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "No se pudo instalar el APK: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                     }
+                } finally {
+                    conn?.disconnect()
+                    apkUpdateBusy.set(false)
                 }
             }.start()
         }

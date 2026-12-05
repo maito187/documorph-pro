@@ -1,26 +1,33 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>DocuMorph Pro Mobile</title>
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <header class="m-header">
         <div class="m-brand" id="mHomeBtn" role="button" tabindex="0" aria-label="Ir al inicio">
             <div class="m-logo"><img src="logo.png" alt="DocuMorph Pro"></div>
             <div>
                 <div class="m-title">DocuMorph <span>PRO</span></div>
-                <div class="m-sub" id="mSubVersion">Android autónomo · v2.0.8</div>
+                <div class="m-sub" id="mSubVersion">Android autónomo · v2.0.9</div>
             </div>
         </div>
         <div class="m-header-actions">
             <button type="button" class="m-icon-btn m-update-btn" id="mBtnUpdate" title="Buscar actualizaciones">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
                 <span>Actualizar</span>
             </button>
-            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema" aria-label="Cambiar entre tema oscuro y claro">◐</button>
+            <button type="button" class="m-icon-btn" id="mBtnTheme" title="Cambiar tema"
+                aria-label="Cambiar entre tema oscuro y claro">◐</button>
         </div>
     </header>
 
@@ -38,8 +45,14 @@
                 <h1>Tus documentos, imágenes y videos en un solo lugar</h1>
                 <p>PDF e imágenes 100% sin conexión. Videos y música MP3 directos desde Internet.</p>
                 <div class="m-search-wrap">
-                    <svg class="m-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="mToolSearch" type="search" placeholder="Buscar herramienta (ej. Word, unir, TikTok, fondo)..." autocomplete="off">
+                    <svg class="m-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="mToolSearch" type="search"
+                        placeholder="Buscar herramienta (ej. Word, unir, TikTok, fondo)..." autocomplete="off">
                 </div>
             </div>
 
@@ -53,7 +66,13 @@
             <div class="m-grid" id="mToolsGrid">
                 <button type="button" class="m-card" data-tool="pdf-to-word" data-cat="pdf">
                     <div class="m-card-head">
-                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span>
+                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <path d="M9 13h6" />
+                                <path d="M9 17h4" />
+                            </svg></span>
                         <span class="m-tag">DOCX</span>
                     </div>
                     <strong>PDF a Word</strong>
@@ -61,7 +80,11 @@
                 </button>
                 <button type="button" class="m-card" data-tool="merge" data-cat="pdf">
                     <div class="m-card-head">
-                        <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="12" rx="2"/><rect x="11" y="8" width="10" height="12" rx="2"/></svg></span>
+                        <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="10" height="12" rx="2" />
+                                <rect x="11" y="8" width="10" height="12" rx="2" />
+                            </svg></span>
                         <span class="m-tag red">PDF</span>
                     </div>
                     <strong>Unir PDF</strong>
@@ -69,7 +92,14 @@
                 </button>
                 <button type="button" class="m-card" data-tool="split" data-cat="pdf">
                     <div class="m-card-head">
-                        <span class="m-card-ico orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>
+                        <span class="m-card-ico orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="6" cy="6" r="3" />
+                                <circle cx="6" cy="18" r="3" />
+                                <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                                <line x1="14.47" y1="14.48" x2="20" y2="20" />
+                                <line x1="8.12" y1="8.12" x2="12" y2="12" />
+                            </svg></span>
                         <span class="m-tag orange">ZIP/PDF</span>
                     </div>
                     <strong>Dividir PDF</strong>
@@ -77,7 +107,11 @@
                 </button>
                 <button type="button" class="m-card" data-tool="edit-pdf" data-cat="pdf">
                     <div class="m-card-head">
-                        <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+                        <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                            </svg></span>
                         <span class="m-tag purple">Editor</span>
                     </div>
                     <strong>Editar PDF</strong>
@@ -85,7 +119,13 @@
                 </button>
                 <button type="button" class="m-card" data-tool="compress" data-cat="pdf">
                     <div class="m-card-head">
-                        <span class="m-card-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
+                        <span class="m-card-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 14 10 14 10 20" />
+                                <polyline points="20 10 14 10 14 4" />
+                                <line x1="14" y1="10" x2="21" y2="3" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg></span>
                         <span class="m-tag green">Peso</span>
                     </div>
                     <strong>Comprimir PDF</strong>
@@ -93,7 +133,12 @@
                 </button>
                 <button type="button" class="m-card" data-tool="pdf-to-images" data-cat="pdf imagenes">
                     <div class="m-card-head">
-                        <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                        <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg></span>
                         <span class="m-tag cyan">JPG/PNG</span>
                     </div>
                     <strong>PDF a JPG / PNG</strong>
@@ -101,7 +146,11 @@
                 </button>
                 <button type="button" class="m-card" data-tool="images-to-pdf" data-cat="pdf imagenes">
                     <div class="m-card-head">
-                        <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V5a2 2 0 0 1 2-2h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 14l2.5-2.5L13 14l3-3 2 3"/></svg></span>
+                        <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 17V5a2 2 0 0 1 2-2h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+                                <path d="M8 14l2.5-2.5L13 14l3-3 2 3" />
+                            </svg></span>
                         <span class="m-tag amber">Fotos</span>
                     </div>
                     <strong>Imágenes a PDF</strong>
@@ -109,7 +158,13 @@
                 </button>
                 <button type="button" class="m-card" data-tool="image-ico" data-cat="imagenes">
                     <div class="m-card-head">
-                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
+                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="8" height="8" rx="1.5" />
+                                <rect x="13" y="3" width="8" height="8" rx="1.5" />
+                                <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                                <rect x="13" y="13" width="8" height="8" rx="1.5" />
+                            </svg></span>
                         <span class="m-tag">Icono</span>
                     </div>
                     <strong>Imagen a .ICO</strong>
@@ -117,7 +172,13 @@
                 </button>
                 <button type="button" class="m-card" data-tool="image-format" data-cat="imagenes">
                     <div class="m-card-head">
-                        <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+                        <span class="m-card-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="17 1 21 5 17 9" />
+                                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                                <polyline points="7 23 3 19 7 15" />
+                                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                            </svg></span>
                         <span class="m-tag amber">Formato</span>
                     </div>
                     <strong>JPG a PNG / WebP</strong>
@@ -125,7 +186,11 @@
                 </button>
                 <button type="button" class="m-card" data-tool="remove-bg" data-cat="imagenes">
                     <div class="m-card-head">
-                        <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></span>
+                        <span class="m-card-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                            </svg></span>
                         <span class="m-tag purple">Alpha</span>
                     </div>
                     <strong>Quitar Fondo</strong>
@@ -133,7 +198,10 @@
                 </button>
                 <button type="button" class="m-card" data-tool="media-youtube" data-cat="media">
                     <div class="m-card-head">
-                        <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+                        <span class="m-card-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="6 4 20 12 6 20 6 4" />
+                            </svg></span>
                         <span class="m-tag red">MP4/MP3</span>
                     </div>
                     <strong>YouTube Video / MP3</strong>
@@ -141,7 +209,12 @@
                 </button>
                 <button type="button" class="m-card" data-tool="media-tiktok" data-cat="media">
                     <div class="m-card-head">
-                        <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+                        <span class="m-card-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18V5l12-2v13" />
+                                <circle cx="6" cy="18" r="3" />
+                                <circle cx="18" cy="16" r="3" />
+                            </svg></span>
                         <span class="m-tag cyan">TikTok</span>
                     </div>
                     <strong>Videos de TikTok</strong>
@@ -149,7 +222,12 @@
                 </button>
                 <button type="button" class="m-card" data-tool="media-instagram" data-cat="media">
                     <div class="m-card-head">
-                        <span class="m-card-ico pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
+                        <span class="m-card-ico pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="2" width="20" height="20" rx="5" />
+                                <circle cx="12" cy="12" r="4" />
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                            </svg></span>
                         <span class="m-tag purple">Reels</span>
                     </div>
                     <strong>Videos de Instagram</strong>
@@ -157,7 +235,11 @@
                 </button>
                 <button type="button" class="m-card" data-tool="media-facebook" data-cat="media">
                     <div class="m-card-head">
-                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10 9 16 12 10 15 10 9"/></svg></span>
+                        <span class="m-card-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="5" width="20" height="14" rx="3" />
+                                <polygon points="10 9 16 12 10 15 10 9" />
+                            </svg></span>
                         <span class="m-tag">Facebook</span>
                     </div>
                     <strong>Videos de Facebook</strong>
@@ -181,4 +263,5 @@
     <script src="vendor/pdf.min.js"></script>
     <script src="app.js"></script>
 </body>
+
 </html>

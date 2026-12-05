@@ -167,6 +167,11 @@ def open_native_window(app_url):
     )
 
     def _close_for_update():
+        def _force_exit():
+            os._exit(0)
+        watchdog = threading.Timer(1.8, _force_exit)
+        watchdog.daemon = True
+        watchdog.start()
         try:
             window.destroy()
         except Exception:

@@ -256,6 +256,32 @@
         return false;
     }
 
+    let activeApkUpdate = null;
+    window.__androidUpdateResolve = (raw) => {
+        let payload;
+        try { payload = JSON.parse(raw); } catch { return; }
+        const btn = document.getElementById('mInstallApkBtn');
+        const msg = document.getElementById('mUpdateStatusText');
+        if ('progress' in payload) {
+            if (btn) { btn.disabled = true; btn.textContent = payload.stage || 'Descargando APK...'; }
+            if (msg) msg.textContent = payload.stage || 'Descargando APK...';
+            return;
+        }
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = payload.ok ? 'Actualizar APK ahora' : 'Reintentar descarga APK';
+        }
+        if (!payload.ok) {
+            if (msg) msg.textContent = payload.error || 'No se pudo descargar la actualización.';
+            showToast(payload.error || 'Error al actualizar APK');
+            const extra = document.getElementById('mBrowserApkFallbackBtn');
+            if (extra) extra.style.display = 'inline-block';
+        } else {
+            if (msg) msg.textContent = 'Instalador abierto. Confirma la actualización en tu teléfono.';
+            showToast('Instalador listo');
+        }
+    };
+
     async function resolveLatestAndroidRelease() {
         try {
             const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store' });
@@ -308,20 +334,27 @@
                 banner.innerHTML = `
                     <span class="m-update-badge">Nueva actualización · v${escapeHtml(tag)}</span>
                     <h3>DocuMorph Pro v${escapeHtml(tag)} disponible</h3>
-                    <p>Instalada: v${escapeHtml(APP_VERSION)}. ${escapeHtml(preview)}</p>
+                    <p id="mUpdateStatusText">Instalada: v${escapeHtml(APP_VERSION)}. ${escapeHtml(preview)}</p>
                     <div class="m-update-btns">
                         <button type="button" class="primary" id="mInstallApkBtn">Actualizar APK ahora</button>
                         <button type="button" id="mDismissUpdBtn">Luego</button>
                     </div>
+                    <button type="button" class="m-secondary-btn" id="mBrowserApkFallbackBtn" style="display:none;margin-top:8px;">Descargar APK desde el navegador</button>
                 `;
                 banner.style.display = 'block';
+                const openInBrowser = () => {
+                    const url = rel.apkUrl || rel.releaseUrl;
+                    if (window.AndroidBridge?.openExternalUrl) window.AndroidBridge.openExternalUrl(url);
+                    else window.open(url, '_blank');
+                };
+                document.getElementById('mBrowserApkFallbackBtn').onclick = openInBrowser;
                 document.getElementById('mInstallApkBtn').onclick = () => {
                     if (rel.apkUrl && window.AndroidBridge && window.AndroidBridge.downloadAndInstallApk) {
+                        const msg = document.getElementById('mUpdateStatusText');
+                        if (msg) msg.textContent = 'Iniciando descarga del APK...';
                         window.AndroidBridge.downloadAndInstallApk(rel.apkUrl, rel.apkDigest || '');
                     } else {
-                        const url = rel.apkUrl || rel.releaseUrl;
-                        if (window.AndroidBridge) window.AndroidBridge.openExternalUrl(url);
-                        else window.open(url, '_blank');
+                        openInBrowser();
                     }
                 };
                 document.getElementById('mDismissUpdBtn').onclick = () => {
@@ -349,7 +382,27 @@
                 showToast(`Estás usando la última versión (v${APP_VERSION}).`);
             }
         } catch {
-            if (!silent) showToast(`Versión instalada: v${APP_VERSION}`);
+            if (!silent) {
+                if (banner) {
+                    banner.innerHTML = `
+                        <span class="m-update-badge">Actualizaciones · v${escapeHtml(APP_VERSION)}</span>
+                        <h3>No se pudo comprobar en este momento</h3>
+                        <p>Comprueba tu conexión o abre GitHub Releases para descargar la última versión.</p>
+                        <div class="m-update-btns">
+                            <button type="button" class="primary" id="mOpenReleasesErrBtn">Abrir GitHub Releases</button>
+                            <button type="button" id="mDismissUpdBtn">Cerrar</button>
+                        </div>
+                    `;
+                    banner.style.display = 'block';
+                    document.getElementById('mOpenReleasesErrBtn').onclick = () => {
+                        const url = `https://github.com/${REPO}/releases/latest`;
+                        if (window.AndroidBridge?.openExternalUrl) window.AndroidBridge.openExternalUrl(url);
+                        else window.open(url, '_blank');
+                    };
+                    document.getElementById('mDismissUpdBtn').onclick = () => { banner.style.display = 'none'; };
+                }
+                showToast(`No se pudo consultar GitHub (v${APP_VERSION}).`);
+            }
         }
     }
 

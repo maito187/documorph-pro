@@ -390,6 +390,8 @@ async def api_install_update():
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"No se pudo iniciar la actualización: {exc}") from exc
 
 @app.get("/api/check-ai")
 def check_ai():

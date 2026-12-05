@@ -1,6 +1,7 @@
 """Comprobación y descarga verificada de actualizaciones desde GitHub Releases."""
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -13,7 +14,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-APP_VERSION = "2.0.8"
+APP_VERSION = "2.0.9"
 APP_REPO = "maito187/documorph-pro"
 RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 RELEASES_LATEST_WEB = f"https://github.com/{APP_REPO}/releases/latest"
@@ -227,22 +228,33 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
     expected_sha256 = parse_sha256_digest(asset.get("digest"))
     target_path = _update_dir() / f"DocuMorphPro-Setup-{latest}.exe"
 
-    req = urllib.request.Request(
-        download_url,
-        headers={"User-Agent": f"DocuMorphPro/{APP_VERSION}"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=300) as resp, open(target_path, "wb") as out:
-            total = 0
-            while chunk := resp.read(128 * 1024):
-                total += len(chunk)
-                if total > MAX_INSTALLER_BYTES:
-                    raise RuntimeError("El instalador supera el tamaño máximo permitido.")
-                out.write(chunk)
-    except Exception:
-        if target_path.exists():
+    last_exc: Optional[Exception] = None
+    for _attempt in range(2):
+        req = urllib.request.Request(
+            download_url,
+            headers={"User-Agent": f"DocuMorphPro/{APP_VERSION}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp, open(target_path, "wb") as out:
+                total = 0
+                while chunk := resp.read(128 * 1024):
+                    total += len(chunk)
+                    if total > MAX_INSTALLER_BYTES:
+                        raise RuntimeError("El instalador supera el tamaño máximo permitido.")
+                    out.write(chunk)
+            last_exc = None
+            break
+        except RuntimeError:
             target_path.unlink(missing_ok=True)
-        raise
+            raise
+        except (OSError, urllib.error.URLError, http.client.HTTPException) as exc:
+            last_exc = exc
+            target_path.unlink(missing_ok=True)
+
+    if last_exc is not None:
+        raise RuntimeError(
+            "No se pudo descargar el instalador desde GitHub. Comprueba tu conexión o descárgalo manualmente."
+        ) from last_exc
 
     actual_size = target_path.stat().st_size
     if not (MIN_INSTALLER_BYTES <= actual_size <= MAX_INSTALLER_BYTES):
@@ -260,12 +272,21 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
             target_path.unlink(missing_ok=True)
             raise RuntimeError("La verificación SHA-256 del instalador falló.")
 
+    with open(target_path, "rb") as probe:
+        magic = probe.read(2)
+    if magic != b"MZ":
+        target_path.unlink(missing_ok=True)
+        raise RuntimeError("El archivo descargado no es un instalador ejecutable válido.")
+
     creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen(
-        [str(target_path), "/SILENT", "/CLOSEAPPLICATIONS", "/NORESTART"],
-        close_fds=True,
-        creationflags=creation_flags,
-    )
+    try:
+        subprocess.Popen(
+            [str(target_path), "/SILENT", "/CLOSEAPPLICATIONS", "/NORESTART"],
+            close_fds=True,
+            creationflags=creation_flags,
+        )
+    except OSError as exc:
+        raise RuntimeError(f"No se pudo ejecutar el instalador descargado: {exc}") from exc
 
     if exit_callback is not None:
         threading.Timer(0.6, exit_callback).start()

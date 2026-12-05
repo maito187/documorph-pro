@@ -701,14 +701,21 @@
                     const res = await api.secureFetch('/api/update/install', { method: 'POST' });
                     if (!res.ok) {
                         const err = await res.json().catch(() => ({}));
-                        throw new Error(err.detail || 'No se pudo iniciar el instalador.');
+                        throw new Error(err.detail || 'No se pudo descargar o iniciar el instalador.');
                     }
                     api.showToast('Actualizador iniciado. La aplicación se cerrará para actualizarse.', 'success');
+                    setTimeout(() => {
+                        isInstalling = false;
+                        const bBtn = document.getElementById('ptBannerInstallBtn');
+                        const mBtn = document.getElementById('ptModalInstallBtn');
+                        if (bBtn) { bBtn.disabled = false; bBtn.textContent = 'Actualizar ahora'; }
+                        if (mBtn) { mBtn.disabled = false; mBtn.textContent = 'Actualizar e instalar ahora'; }
+                    }, 10000);
                 } catch (err) {
                     isInstalling = false;
                     if (bannerBtn) { bannerBtn.disabled = false; bannerBtn.textContent = 'Actualizar ahora'; }
                     if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Actualizar e instalar ahora'; }
-                    api.showToast(err.message, 'error');
+                    api.showToast(`${err.message} Puedes descargarlo manualmente con el botón de Windows (.exe).`, 'error');
                 }
             }
 
