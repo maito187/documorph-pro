@@ -30,12 +30,14 @@ const ids = ['mCatalog','mWorkspace','mToast','mSubVersion','mHomeBtn','mBtnThem
 for (const id of ids) elements.set(id, new Element(id));
 const cards = ['merge','split','compress','pdf-to-word','media-youtube','media-tiktok'].map(tool => { const el = new Element(tool); el['data-tool'] = tool; return el; });
 const el = id => elements.get(id);
-let saved = null, networkCalls = 0, mediaArgs = null, mediaCanceled = false;
+let saved = null, networkCalls = 0, mediaArgs = null, mediaCanceled = false, openedUri = null, sharedUri = null;
 global.window = { PDFLib, JSZip, pdfjsLib, AndroidBridge: {
-  getAppVersion: () => '2.0.4',
-  saveBase64File: (filename, mime, base64) => { saved = { filename, mime, bytes: Buffer.from(base64, 'base64') }; return '{"ok":true}'; },
+  getAppVersion: () => '2.0.9',
+  saveBase64File: (filename, mime, base64) => { saved = { filename, mime, bytes: Buffer.from(base64, 'base64') }; return JSON.stringify({ ok: true, uri: 'content://downloads/test/' + filename, mime, name: filename, location: 'Descargas/DocuMorphPro/' + filename }); },
   downloadMedia: (...args) => { mediaArgs = args; },
-  cancelMediaDownload: () => { mediaCanceled = true; return true; }
+  cancelMediaDownload: () => { mediaCanceled = true; return true; },
+  openContentUri: (uri, mime) => { openedUri = { uri, mime }; return true; },
+  shareContentUri: (uri, mime, title) => { sharedUri = { uri, mime, title }; return true; }
 } };
 global.document = { getElementById: el, querySelectorAll: () => [], documentElement: new Element('root') };
 global.fetch = async () => { networkCalls++; throw Error('Network disabled in offline test'); };
@@ -81,7 +83,10 @@ async function fixture(name, pages, text = true) {
   assert.equal(mediaArgs[1],'https://www.youtube.com/watch?v=example'); assert.equal(mediaArgs[3],720);
   window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({progress:-1,stage:'Analizando enlace...'})); assert.equal(el('mMediaStatus').textContent,'Analizando enlace...');
   window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({progress:42,stage:'Descargando'})); assert.match(el('mMediaStatus').textContent,/42%/);
-  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({ok:true,location:'Descargas/DocuMorphPro/test.mp4'})); assert.equal(el('mMediaGoBtn').disabled,false); console.log('PASS media uses native engine and receives progress/completion');
+  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({ok:true,location:'Descargas/DocuMorphPro/test.mp4',uri:'content://downloads/test/test.mp4',name:'test.mp4',mime:'video/mp4'})); assert.equal(el('mMediaGoBtn').disabled,false);
+  el('mMediaOpenBtn').events.click(); assert.equal(openedUri.uri,'content://downloads/test/test.mp4');
+  el('mMediaShareBtn').events.click(); assert.equal(sharedUri.uri,'content://downloads/test/test.mp4');
+  console.log('PASS media uses native engine and supports open/share results');
   open('media-tiktok'); el('mMediaUrl').value='Mira este clip https://vm.tiktok.com/ZMexample/!'; el('mMediaFmt').value='mp3'; el('mMediaFmt').events.change();
   assert.equal(el('mMediaQualWrap').style.display,'none');
   el('mMediaGoBtn').onclick();

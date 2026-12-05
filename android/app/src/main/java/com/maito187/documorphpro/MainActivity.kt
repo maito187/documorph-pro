@@ -2,9 +2,11 @@ package com.maito187.documorphpro
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +14,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
+import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.JsPromptResult
 import android.webkit.URLUtil
@@ -33,6 +36,7 @@ import androidx.webkit.WebViewAssetLoader
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -136,6 +140,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         webView = WebView(this)
+        webView.setBackgroundColor(Color.parseColor("#080912"))
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
         setContentView(webView)
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -279,13 +285,21 @@ class MainActivity : AppCompatActivity() {
         return Base64.decode(clean, Base64.DEFAULT)
     }
 
+    private data class SavedDownload(
+        val location: String,
+        val uriString: String,
+        val name: String,
+        val mimeType: String
+    )
+
     private fun saveStreamToDownloads(
         filename: String,
         mimeType: String,
         writer: (OutputStream) -> Unit
-    ): String {
+    ): SavedDownload {
         val safeName = sanitizeFileName(filename)
         val resolvedMime = mimeType.ifBlank { "application/octet-stream" }
+        val savedUri: String
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
@@ -305,6 +319,7 @@ class MainActivity : AppCompatActivity() {
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 contentResolver.update(uri, values, null, null)
+                savedUri = uri.toString()
             } catch (e: Exception) {
                 contentResolver.delete(uri, null, null)
                 throw e
@@ -327,7 +342,7 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "No se pudo abrir el selector de destino", Toast.LENGTH_LONG).show()
                 }
             }
-            return "Selecciona dónde guardar el archivo"
+            return SavedDownload("Selecciona dónde guardar el archivo", "", safeName, resolvedMime)
         }
 
         runOnUiThread {
@@ -337,7 +352,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_LONG
             ).show()
         }
-        return "Descargas/DocuMorphPro/$safeName"
+        return SavedDownload("Descargas/DocuMorphPro/$safeName", savedUri, safeName, resolvedMime)
     }
 
     private fun extractSupportedMediaUrl(rawInput: String): String {
@@ -871,12 +886,17 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val (output, mimeType) = findOutputMediaFile(jobDir, format)
-                    val location = saveStreamToDownloads(output.name, mimeType) { out ->
+                    val saved = saveStreamToDownloads(output.name, mimeType) { out ->
                         output.inputStream().use { it.copyTo(out) }
                     }
                     deliverBridgeCallback(
                         requestId,
-                        JSONObject().put("ok", true).put("location", location)
+                        JSONObject()
+                            .put("ok", true)
+                            .put("location", saved.location)
+                            .put("uri", saved.uriString)
+                            .put("name", saved.name)
+                            .put("mime", saved.mimeType)
                     )
                 } catch (e: Exception) {
                     deliverBridgeCallback(
@@ -907,10 +927,112 @@ class MainActivity : AppCompatActivity() {
         fun saveBase64File(filename: String, mimeType: String, base64Data: String): String {
             return try {
                 val bytes = decodeBase64Payload(base64Data)
-                val location = saveStreamToDownloads(filename, mimeType) { it.write(bytes) }
-                JSONObject().put("ok", true).put("location", location).toString()
+                val saved = saveStreamToDownloads(filename, mimeType) { it.write(bytes) }
+                JSONObject()
+                    .put("ok", true)
+                    .put("location", saved.location)
+                    .put("uri", saved.uriString)
+                    .put("name", saved.name)
+                    .put("mime", saved.mimeType)
+                    .toString()
             } catch (e: Exception) {
                 JSONObject().put("ok", false).put("error", e.message ?: "Error al guardar").toString()
+            }
+        }
+
+        @JavascriptInterface
+        fun openContentUri(uriString: String, mimeType: String): Boolean {
+            if (uriString.isBlank()) return false
+            val uri = Uri.parse(uriString)
+            if (uri.scheme != "content") return false
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType.ifBlank { contentResolver.getType(uri) ?: "*/*" })
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(Intent.createChooser(intent, "Abrir archivo"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "No hay una app para abrir este archivo", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun shareContentUri(uriString: String, mimeType: String, title: String): Boolean {
+            if (uriString.isBlank()) return false
+            val uri = Uri.parse(uriString)
+            if (uri.scheme != "content") return false
+            runOnUiThread {
+                try {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = mimeType.ifBlank { contentResolver.getType(uri) ?: "*/*" }
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(shareIntent, "Compartir ${title.ifBlank { "archivo" }}"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "No se pudo compartir este archivo", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun listSavedFiles(): String {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "[]"
+            val arr = JSONArray()
+            val projection = arrayOf(
+                MediaStore.Downloads._ID,
+                MediaStore.Downloads.DISPLAY_NAME,
+                MediaStore.Downloads.MIME_TYPE,
+                MediaStore.Downloads.SIZE,
+                MediaStore.Downloads.DATE_MODIFIED
+            )
+            val selection = "${MediaStore.Downloads.RELATIVE_PATH} LIKE ?"
+            val args = arrayOf("%DocuMorphPro%")
+            val sort = "${MediaStore.Downloads.DATE_MODIFIED} DESC"
+            try {
+                contentResolver.query(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    projection,
+                    selection,
+                    args,
+                    sort
+                )?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                    val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DISPLAY_NAME)
+                    val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.MIME_TYPE)
+                    val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.SIZE)
+                    val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DATE_MODIFIED)
+                    var count = 0
+                    while (cursor.moveToNext() && count < 40) {
+                        val id = cursor.getLong(idCol)
+                        val uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
+                        arr.put(
+                            JSONObject()
+                                .put("uri", uri.toString())
+                                .put("name", cursor.getString(nameCol) ?: "archivo")
+                                .put("mime", cursor.getString(mimeCol) ?: "application/octet-stream")
+                                .put("size", cursor.getLong(sizeCol))
+                                .put("dateSec", cursor.getLong(dateCol))
+                        )
+                        count++
+                    }
+                }
+            } catch (_: Exception) {
+            }
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun deleteContentUri(uriString: String): Boolean {
+            return try {
+                val uri = Uri.parse(uriString)
+                uri.scheme == "content" && contentResolver.delete(uri, null, null) > 0
+            } catch (_: Exception) {
+                false
             }
         }
 

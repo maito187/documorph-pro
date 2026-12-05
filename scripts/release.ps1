@@ -59,8 +59,8 @@ try {
     }
     Update-Utf8File "android\app\src\main\assets\www\index.html" {
         param($text)
-        $text -replace "Android aut${ChOAcute}nomo $ChMidDot v\d+\.\d+\.\d+", "Android aut${ChOAcute}nomo $ChMidDot v$Version" `
-              -replace "Offline Android $ChMidDot v\d+\.\d+\.\d+", "Android aut${ChOAcute}nomo $ChMidDot v$Version"
+        $text -replace "Android (aut${ChOAcute}nomo )?$ChMidDot v\d+\.\d+\.\d+", "Android $ChMidDot v$Version" `
+              -replace "Offline Android $ChMidDot v\d+\.\d+\.\d+", "Android $ChMidDot v$Version"
     }
     Update-Utf8File "README.md" {
         param($text)

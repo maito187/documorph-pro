@@ -5,7 +5,7 @@
     const REPO = 'maito187/documorph-pro';
     const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.4';
     const subVerEl = document.getElementById('mSubVersion');
-    if (subVerEl) subVerEl.textContent = `Offline Android · v${APP_VERSION}`;
+    if (subVerEl) subVerEl.textContent = `Android · v${APP_VERSION}`;
 
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
@@ -13,10 +13,44 @@
 
     const catalogEl = document.getElementById('mCatalog');
     const workspaceEl = document.getElementById('mWorkspace');
+    const filesViewEl = document.getElementById('mFilesView');
+    const settingsViewEl = document.getElementById('mSettingsView');
+    const heroBoxEl = document.getElementById('mHeroBox');
     const toastEl = document.getElementById('mToast');
     let toastTimer = null;
     let currentTool = null;
+    let currentTab = 'home';
     let lastResult = null;
+
+    const DEFAULT_PROFILE = { name: '', avatarDataUrl: '', mediaFmt: 'mp4', mediaQual: '720' };
+    function loadProfilePrefs() {
+        try {
+            const raw = window.localStorage?.getItem('documorph_profile');
+            if (!raw) return { ...DEFAULT_PROFILE };
+            return { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
+        } catch {
+            return { ...DEFAULT_PROFILE };
+        }
+    }
+    function saveProfilePrefs(next) {
+        try { window.localStorage?.setItem('documorph_profile', JSON.stringify(next)); } catch {}
+        applyProfileToHeader();
+    }
+    function applyProfileToHeader() {
+        const prefs = loadProfilePrefs();
+        const headerImg = document.getElementById('mHeaderAvatar');
+        if (headerImg) headerImg.src = prefs.avatarDataUrl || 'logo.png';
+        const greeting = document.getElementById('mHeroGreeting');
+        if (greeting) {
+            if (prefs.name.trim()) {
+                greeting.textContent = `Hola, ${prefs.name.trim()}`;
+                greeting.style.display = 'inline-block';
+            } else {
+                greeting.style.display = 'none';
+            }
+        }
+    }
+    applyProfileToHeader();
 
     function showToast(msg) {
         toastEl.textContent = msg;
@@ -129,6 +163,10 @@
 
     function saveOrDownload(result, share = false) {
         if (!result) return;
+        if (share && result.savedUri && window.AndroidBridge?.shareContentUri) {
+            window.AndroidBridge.shareContentUri(result.savedUri, result.savedMime || result.mime, result.savedName || result.filename);
+            return;
+        }
         const b64 = bytesToBase64(result.bytes);
         if (window.AndroidBridge) {
             const raw = share
@@ -136,7 +174,19 @@
                 : window.AndroidBridge.saveBase64File(result.filename, result.mime, b64);
             try {
                 const parsed = JSON.parse(raw);
-                if (!parsed.ok) showToast(parsed.error || 'No se pudo completar');
+                if (!parsed.ok) {
+                    showToast(parsed.error || 'No se pudo completar');
+                    return;
+                }
+                if (!share && parsed.uri) {
+                    result.savedUri = parsed.uri;
+                    result.savedMime = parsed.mime || result.mime;
+                    result.savedName = parsed.name || result.filename;
+                    const saveBtn = document.getElementById('mResSaveBtn');
+                    if (saveBtn) saveBtn.textContent = 'Guardado ✓';
+                    const openBtn = document.getElementById('mResOpenBtn');
+                    if (openBtn) openBtn.style.display = 'inline-block';
+                }
             } catch { /* ok */ }
             return;
         }
@@ -175,16 +225,29 @@
                 <small>${escapeHtml(summary)} · ${formatBytes(lastResult.bytes.length)}</small>
                 <div class="m-result-actions">
                     <button type="button" class="save" id="mResSaveBtn">Guardar en Descargas</button>
+                    <button type="button" class="open" id="mResOpenBtn" style="display:none;">Abrir</button>
                     <button type="button" id="mResShareBtn">Compartir</button>
                 </div>
             </div>
         `;
         document.getElementById('mResSaveBtn')?.addEventListener('click', () => saveOrDownload(lastResult, false));
+        document.getElementById('mResOpenBtn')?.addEventListener('click', () => {
+            if (lastResult?.savedUri && window.AndroidBridge?.openContentUri) {
+                window.AndroidBridge.openContentUri(lastResult.savedUri, lastResult.savedMime || lastResult.mime);
+            }
+        });
         document.getElementById('mResShareBtn')?.addEventListener('click', () => saveOrDownload(lastResult, true));
     }
 
-    function goHome() {
-        if (workspaceEl.querySelector('.m-primary-btn:disabled:not(#mMediaGoBtn)')) {
+    function updateBottomNav(tab) {
+        currentTab = tab;
+        document.querySelectorAll('#mBottomNav .m-nav-item').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+    }
+
+    function switchTab(tab) {
+        if (workspaceEl.querySelector?.('.m-primary-btn:disabled:not(#mMediaGoBtn)')) {
             showToast('Espera a que termine el procesamiento.');
             return;
         }
@@ -192,7 +255,25 @@
         lastResult = null;
         workspaceEl.style.display = 'none';
         workspaceEl.innerHTML = '';
-        catalogEl.style.display = 'block';
+        if (filesViewEl) filesViewEl.style.display = 'none';
+        if (settingsViewEl) settingsViewEl.style.display = 'none';
+        catalogEl.style.display = 'none';
+        updateBottomNav(tab);
+
+        if (tab === 'home' || tab === 'tools') {
+            catalogEl.style.display = 'block';
+            if (heroBoxEl) heroBoxEl.style.display = tab === 'home' ? 'block' : 'none';
+        } else if (tab === 'files' && filesViewEl) {
+            filesViewEl.style.display = 'block';
+            renderFilesView();
+        } else if (tab === 'settings' && settingsViewEl) {
+            settingsViewEl.style.display = 'block';
+            renderSettingsView();
+        }
+    }
+
+    function goHome() {
+        switchTab('home');
     }
 
     window.handleAndroidBack = () => {
@@ -200,10 +281,18 @@
             goHome();
             return true;
         }
+        if (currentTab !== 'home') {
+            switchTab('home');
+            return true;
+        }
         return false;
     };
 
     document.getElementById('mHomeBtn')?.addEventListener('click', goHome);
+    document.getElementById('mProfileBtn')?.addEventListener('click', () => switchTab('settings'));
+    document.querySelectorAll('#mBottomNav .m-nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab') || 'home'));
+    });
     try {
         const savedTheme = window.localStorage?.getItem('documorph_theme');
         if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -215,7 +304,186 @@
         const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', nextTheme);
         try { window.localStorage?.setItem('documorph_theme', nextTheme); } catch {}
+        if (currentTab === 'settings') renderSettingsView();
     });
+
+    function fileKindLabel(mime, name) {
+        const lower = `${mime} ${name}`.toLowerCase();
+        if (lower.includes('video') || lower.endsWith('.mp4') || lower.endsWith('.mkv') || lower.endsWith('.webm')) return 'video';
+        if (lower.includes('audio') || lower.endsWith('.mp3') || lower.endsWith('.m4a')) return 'audio';
+        if (lower.includes('pdf') || lower.includes('word') || lower.endsWith('.docx') || lower.endsWith('.zip')) return 'doc';
+        return 'img';
+    }
+
+    let filesFilter = 'all';
+    function renderFilesView() {
+        if (!filesViewEl) return;
+        let files = [];
+        try {
+            if (window.AndroidBridge?.listSavedFiles) {
+                files = JSON.parse(window.AndroidBridge.listSavedFiles()) || [];
+            }
+        } catch { files = []; }
+
+        const filtered = files.filter(f => {
+            const k = fileKindLabel(f.mime || '', f.name || '');
+            if (filesFilter === 'all') return true;
+            if (filesFilter === 'docs') return k === 'doc';
+            if (filesFilter === 'media') return k === 'video' || k === 'audio';
+            if (filesFilter === 'imgs') return k === 'img';
+            return true;
+        });
+
+        filesViewEl.innerHTML = `
+            <div class="m-section-head">
+                <div>
+                    <h2>Tus archivos</h2>
+                    <div class="m-sub">Guardados en Descargas/DocuMorphPro</div>
+                </div>
+                <button type="button" class="m-icon-btn" id="mRefreshFilesBtn" title="Actualizar lista" style="padding:0 10px;width:auto;font-size:0.78rem;font-weight:700;">↻</button>
+            </div>
+            <div class="m-filters" id="mFilesFilterBar">
+                <button type="button" class="m-filter-pill ${filesFilter === 'all' ? 'active' : ''}" data-ff="all">Todos (${files.length})</button>
+                <button type="button" class="m-filter-pill ${filesFilter === 'docs' ? 'active' : ''}" data-ff="docs">PDF / Word</button>
+                <button type="button" class="m-filter-pill ${filesFilter === 'media' ? 'active' : ''}" data-ff="media">Video / Audio</button>
+                <button type="button" class="m-filter-pill ${filesFilter === 'imgs' ? 'active' : ''}" data-ff="imgs">Imágenes</button>
+            </div>
+            ${filtered.length === 0
+                ? `<div class="m-empty-search">No hay archivos aquí todavía. Genera un PDF, Word o descarga un video para abrirlo y compartirlo desde aquí.</div>`
+                : filtered.map((f, idx) => `
+                    <div class="m-file-card">
+                        <div class="m-file-info">
+                            <strong>${escapeHtml(f.name)}</strong>
+                            <small>${formatBytes(f.size)} · ${escapeHtml(f.mime || '')}</small>
+                        </div>
+                        <div class="m-file-btns">
+                            <button type="button" class="open" data-fopen="${idx}">Abrir</button>
+                            <button type="button" class="share" data-fshare="${idx}">Compartir</button>
+                            <button type="button" data-fdel="${idx}" title="Eliminar">✕</button>
+                        </div>
+                    </div>
+                `).join('')}
+        `;
+        document.getElementById('mRefreshFilesBtn')?.addEventListener('click', renderFilesView);
+        filesViewEl.querySelectorAll('[data-ff]').forEach(p => {
+            p.onclick = () => { filesFilter = p.getAttribute('data-ff') || 'all'; renderFilesView(); };
+        });
+        filesViewEl.querySelectorAll('[data-fopen]').forEach(b => {
+            b.onclick = () => {
+                const f = filtered[Number(b.dataset.fopen)];
+                if (f?.uri && window.AndroidBridge?.openContentUri) window.AndroidBridge.openContentUri(f.uri, f.mime);
+            };
+        });
+        filesViewEl.querySelectorAll('[data-fshare]').forEach(b => {
+            b.onclick = () => {
+                const f = filtered[Number(b.dataset.fshare)];
+                if (f?.uri && window.AndroidBridge?.shareContentUri) window.AndroidBridge.shareContentUri(f.uri, f.mime, f.name);
+            };
+        });
+        filesViewEl.querySelectorAll('[data-fdel]').forEach(b => {
+            b.onclick = () => {
+                const f = filtered[Number(b.dataset.fdel)];
+                if (f?.uri && window.AndroidBridge?.deleteContentUri?.(f.uri)) {
+                    showToast('Archivo eliminado');
+                    renderFilesView();
+                }
+            };
+        });
+    }
+
+    function renderSettingsView() {
+        if (!settingsViewEl) return;
+        const prefs = loadProfilePrefs();
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        settingsViewEl.innerHTML = `
+            <div class="m-profile-hero">
+                <span class="m-avatar-ring large">
+                    <img id="mSettingsAvatar" src="${escapeHtml(prefs.avatarDataUrl || 'logo.png')}" alt="Tu foto">
+                </span>
+                <h2>${escapeHtml(prefs.name.trim() || 'Tu perfil')}</h2>
+                <p>DocuMorph Pro · v${escapeHtml(APP_VERSION)}</p>
+                <div class="m-profile-photo-actions">
+                    <button type="button" class="primary" id="mPickAvatarBtn">Cambiar foto</button>
+                    ${prefs.avatarDataUrl ? `<button type="button" id="mClearAvatarBtn">Usar logo</button>` : ''}
+                </div>
+                <input type="file" id="mAvatarFileIn" accept="image/*" hidden>
+            </div>
+            <div class="m-panel">
+                <h2>Configuración del usuario</h2>
+                <p class="m-panel-desc">Personaliza tu avatar, nombre y preferencias predeterminadas de descarga.</p>
+                <div class="m-field">
+                    <label for="mPrefName">Nombre para mostrar</label>
+                    <input id="mPrefName" type="text" maxlength="40" placeholder="Ej. Mauro" value="${escapeHtml(prefs.name)}">
+                </div>
+                <div class="m-field">
+                    <label for="mPrefMediaFmt">Formato predeterminado de video/música</label>
+                    <select id="mPrefMediaFmt">
+                        <option value="mp4" ${prefs.mediaFmt === 'mp4' ? 'selected' : ''}>Video MP4</option>
+                        <option value="mp3" ${prefs.mediaFmt === 'mp3' ? 'selected' : ''}>Audio MP3 (192 kbps)</option>
+                    </select>
+                </div>
+                <div class="m-field">
+                    <label for="mPrefMediaQual">Calidad predeterminada de video</label>
+                    <select id="mPrefMediaQual">
+                        <option value="720" ${prefs.mediaQual === '720' ? 'selected' : ''}>HD 720p</option>
+                        <option value="1080" ${prefs.mediaQual === '1080' ? 'selected' : ''}>Full HD 1080p</option>
+                        <option value="480" ${prefs.mediaQual === '480' ? 'selected' : ''}>480p (menos espacio)</option>
+                    </select>
+                </div>
+                <div class="m-toggle-row" style="margin-top:12px;">
+                    <div>
+                        <strong>Tema de la interfaz</strong>
+                        <small>Actual: ${isDark ? 'Oscuro cósmico' : 'Claro'}</small>
+                    </div>
+                    <button type="button" class="m-icon-btn" id="mSettingsThemeBtn" style="padding:0 12px;width:auto;font-size:0.8rem;font-weight:700;">Cambiar</button>
+                </div>
+                <button type="button" class="m-primary-btn" id="mSavePrefsBtn">Guardar configuración</button>
+                <button type="button" class="m-secondary-btn" id="mSettingsUpdateBtn">Buscar actualizaciones en GitHub</button>
+            </div>
+        `;
+        const avatarIn = document.getElementById('mAvatarFileIn');
+        document.getElementById('mPickAvatarBtn').onclick = () => avatarIn.click();
+        avatarIn.onchange = async () => {
+            const file = avatarIn.files?.[0];
+            if (!file) return;
+            try {
+                const bmp = await createImageBitmap(file);
+                const side = Math.min(bmp.width, bmp.height);
+                const sx = Math.floor((bmp.width - side) / 2);
+                const sy = Math.floor((bmp.height - side) / 2);
+                const c = document.createElement('canvas');
+                c.width = 256; c.height = 256;
+                c.getContext('2d').drawImage(bmp, sx, sy, side, side, 0, 0, 256, 256);
+                bmp.close?.();
+                const updated = { ...loadProfilePrefs(), avatarDataUrl: c.toDataURL('image/jpeg', 0.88) };
+                saveProfilePrefs(updated);
+                renderSettingsView();
+                showToast('Foto de perfil actualizada');
+            } catch {
+                showToast('No se pudo cargar esa imagen');
+            }
+        };
+        document.getElementById('mClearAvatarBtn')?.addEventListener('click', () => {
+            saveProfilePrefs({ ...loadProfilePrefs(), avatarDataUrl: '' });
+            renderSettingsView();
+            showToast('Foto restaurada');
+        });
+        document.getElementById('mSettingsThemeBtn').onclick = () => {
+            document.getElementById('mBtnTheme')?.click();
+        };
+        document.getElementById('mSavePrefsBtn').onclick = () => {
+            const next = {
+                ...loadProfilePrefs(),
+                name: document.getElementById('mPrefName').value.trim(),
+                mediaFmt: document.getElementById('mPrefMediaFmt').value,
+                mediaQual: document.getElementById('mPrefMediaQual').value,
+            };
+            saveProfilePrefs(next);
+            renderSettingsView();
+            showToast('Configuración guardada');
+        };
+        document.getElementById('mSettingsUpdateBtn').onclick = () => checkAndroidUpdates(false);
+    }
 
     // Filtros de categoría y búsqueda rápida
     let activeFilter = 'all';
@@ -417,6 +685,8 @@
         currentTool = tool;
         lastResult = null;
         catalogEl.style.display = 'none';
+        if (filesViewEl) filesViewEl.style.display = 'none';
+        if (settingsViewEl) settingsViewEl.style.display = 'none';
         workspaceEl.style.display = 'block';
         const header = `<button type="button" class="m-back-btn" id="mBackBtn">← Todas las herramientas</button>`;
 
@@ -1301,6 +1571,32 @@
         const progressWrap = document.getElementById('mMediaProgressWrap');
         if (progressWrap && !payload.ok) progressWrap.style.display = 'none';
         if (status) status.textContent = payload.ok ? payload.location : payload.error;
+        const resultBox = document.getElementById('mMediaResult');
+        if (resultBox) {
+            if (payload.ok) {
+                const fileName = payload.name || (payload.location || '').split('/').pop() || 'Archivo descargado';
+                resultBox.innerHTML = `
+                    <div class="m-result-box">
+                        <strong>${escapeHtml(fileName)}</strong>
+                        <small>${escapeHtml(payload.location || 'Guardado en Descargas/DocuMorphPro')}</small>
+                        <div class="m-result-actions">
+                            ${payload.uri ? `<button type="button" class="open" id="mMediaOpenBtn">Abrir</button>` : ''}
+                            ${payload.uri ? `<button type="button" class="save" id="mMediaShareBtn">Compartir</button>` : ''}
+                            <button type="button" id="mMediaFilesBtn">Ver archivos</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('mMediaOpenBtn')?.addEventListener('click', () => {
+                    window.AndroidBridge?.openContentUri?.(payload.uri, payload.mime || '');
+                });
+                document.getElementById('mMediaShareBtn')?.addEventListener('click', () => {
+                    window.AndroidBridge?.shareContentUri?.(payload.uri, payload.mime || '', fileName);
+                });
+                document.getElementById('mMediaFilesBtn')?.addEventListener('click', () => switchTab('files'));
+            } else {
+                resultBox.innerHTML = '';
+            }
+        }
         showToast(payload.ok ? 'Archivo preparado en el teléfono' : (payload.error || 'Error al descargar'));
         mediaRequest = null;
         setMediaUiBusy(false);
@@ -1309,7 +1605,7 @@
     function renderMedia(header, platform) {
         const meta = {
             youtube: {
-                title: 'Video y música',
+                title: 'YouTube Video / MP3',
                 placeholder: 'https://www.youtube.com/watch?v=... o Shorts',
             },
             tiktok: {
@@ -1326,21 +1622,26 @@
             },
         }[platform] || { title: 'Video y música', placeholder: 'https://...' };
 
+        const prefs = loadProfilePrefs();
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
                 <h2>${escapeHtml(meta.title)}</h2>
-                <p class="m-panel-desc">Descarga y convierte directamente en este teléfono. Necesita Internet, sin PC ni servidor. Mantén la aplicación abierta mientras termina. La disponibilidad depende del sitio y del video público.</p>
+                <p class="m-panel-desc">Descarga directa en tu teléfono (requiere Internet). Al terminar podrás abrir o compartir el video o audio al instante.</p>
                 <div class="m-field"><label for="mMediaUrl">Enlace HTTPS del video</label><input id="mMediaUrl" type="url" placeholder="${escapeHtml(meta.placeholder)}" autocapitalize="off"></div>
-                <div class="m-field"><label for="mMediaFmt">Formato</label><select id="mMediaFmt"><option value="mp4">Video MP4</option><option value="mp3">Audio MP3 (192 kbps)</option></select></div>
-                <div class="m-field" id="mMediaQualWrap"><label for="mMediaQual">Calidad máxima de video</label><select id="mMediaQual"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option><option value="480">480p (menos espacio)</option></select></div>
+                <div class="m-field"><label for="mMediaFmt">Formato</label><select id="mMediaFmt"><option value="mp4" ${prefs.mediaFmt === 'mp4' ? 'selected' : ''}>Video MP4</option><option value="mp3" ${prefs.mediaFmt === 'mp3' ? 'selected' : ''}>Audio MP3 (192 kbps)</option></select></div>
+                <div class="m-field" id="mMediaQualWrap"><label for="mMediaQual">Calidad máxima de video</label><select id="mMediaQual"><option value="720" ${prefs.mediaQual === '720' ? 'selected' : ''}>HD 720p</option><option value="1080" ${prefs.mediaQual === '1080' ? 'selected' : ''}>Full HD 1080p</option><option value="480" ${prefs.mediaQual === '480' ? 'selected' : ''}>480p (menos espacio)</option></select></div>
                 <button type="button" class="m-primary-btn" id="mMediaGoBtn">Descargar en este teléfono</button>
                 <button type="button" class="m-secondary-btn" id="mMediaCancelBtn" style="display:none;width:100%;margin-top:8px;">Cancelar descarga</button>
                 <div class="m-progress-bar" id="mMediaProgressWrap" style="display:none;margin-top:12px;"><div id="mMediaProgressFill"></div></div>
                 <div id="mMediaStatus" class="m-panel-desc" role="status" aria-live="polite"></div>
+                <div id="mMediaResult"></div>
             </div>`;
         bindBack();
 
         const fmtEl = document.getElementById('mMediaFmt');
+        const qualEl = document.getElementById('mMediaQual');
+        if (fmtEl && !fmtEl.value) fmtEl.value = prefs.mediaFmt || 'mp4';
+        if (qualEl && !qualEl.value) qualEl.value = String(prefs.mediaQual || '720');
         const qualWrap = document.getElementById('mMediaQualWrap');
         const syncQualityVisibility = () => {
             if (qualWrap && fmtEl) qualWrap.style.display = fmtEl.value === 'mp3' ? 'none' : 'block';
@@ -1373,13 +1674,15 @@
             mediaRequest = { id };
             const fill = document.getElementById('mMediaProgressFill');
             if (fill) fill.style.width = '0%';
+            const resultBox = document.getElementById('mMediaResult');
+            if (resultBox) resultBox.innerHTML = '';
             setMediaUiBusy(true, 'Preparando motor local...');
             try {
                 window.AndroidBridge.downloadMedia(
                     id,
                     url,
                     fmtEl.value,
-                    Number(document.getElementById('mMediaQual').value)
+                    Number(qualEl.value)
                 );
             } catch (e) {
                 window.__androidBridgeResolve(id, JSON.stringify({ ok: false, error: e.message }));
