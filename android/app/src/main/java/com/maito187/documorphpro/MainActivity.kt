@@ -3,6 +3,7 @@ package com.maito187.documorphpro
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -44,8 +45,29 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        private const val BUNDLED_YTDLP_VERSION = "2026.11.23"
+        private const val YTDLP_REFRESH_INTERVAL_MS = 12L * 60L * 60L * 1000L
+        private const val MEDIA_PREFS = "documorph_media"
+        private const val YDL_PREFS = "youtubedl-android"
+        private const val MIN_YTDLP_BYTES = 1_000_000L
+        private val ALLOWED_MEDIA_HOSTS = listOf(
+            "youtube.com",
+            "youtu.be",
+            "tiktok.com",
+            "instagram.com",
+            "facebook.com",
+            "fb.watch"
+        )
+        private val URL_EXTRACT_REGEX = Regex("""https?://[^\s"'<>]+""", RegexOption.IGNORE_CASE)
+    }
+
     private lateinit var webView: WebView
     private val mediaBusy = AtomicBoolean(false)
+    private val mediaEngineLock = Any()
+
+    @Volatile
+    private var activeMediaProcessId: String? = null
     private var pendingExport: File? = null
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val file = pendingExport
@@ -301,6 +323,272 @@ class MainActivity : AppCompatActivity() {
         return "Descargas/DocuMorphPro/$safeName"
     }
 
+    private fun extractSupportedMediaUrl(rawInput: String): String {
+        val candidate = URL_EXTRACT_REGEX.find(rawInput)?.value
+            ?.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '"', '\'')
+            ?: rawInput.trim()
+        val normalized = if (candidate.startsWith("http://", ignoreCase = true)) {
+            "https://" + candidate.substring(7)
+        } else {
+            candidate
+        }
+        val uri = Uri.parse(normalized)
+        val host = uri.host?.lowercase().orEmpty()
+        val allowedHost = ALLOWED_MEDIA_HOSTS.any { host == it || host.endsWith(".$it") }
+        require(uri.scheme == "https" && allowedHost && uri.userInfo == null) {
+            "Usa un enlace HTTPS de YouTube, TikTok, Instagram o Facebook."
+        }
+        return normalized
+    }
+
+    private fun ensureMediaEngineReady(forceRefresh: Boolean): Boolean {
+        synchronized(mediaEngineLock) {
+            YoutubeDL.getInstance().init(applicationContext)
+            FFmpeg.getInstance().init(applicationContext)
+            seedBundledYtdlpIfOutdated()
+            return refreshYtdlpBestEffort(forceRefresh)
+        }
+    }
+
+    private fun ytdlpBinaryFile(): File =
+        File(File(noBackupFilesDir, "youtubedl-android/yt-dlp"), "yt-dlp")
+
+    private fun seedBundledYtdlpIfOutdated() {
+        val target = ytdlpBinaryFile()
+        val mediaPrefs = getSharedPreferences(MEDIA_PREFS, Context.MODE_PRIVATE)
+        val ydlPrefs = getSharedPreferences(YDL_PREFS, Context.MODE_PRIVATE)
+        val currentVersion = ydlPrefs.getString("dlpVersion", null).orEmpty()
+        val seededVersion = mediaPrefs.getString("seeded_ytdlp_version", null).orEmpty()
+        val needsSeed = !target.exists() ||
+            target.length() < MIN_YTDLP_BYTES ||
+            !isVersionAtLeast(currentVersion, BUNDLED_YTDLP_VERSION) ||
+            seededVersion != BUNDLED_YTDLP_VERSION
+
+        if (!needsSeed) return
+
+        target.parentFile?.mkdirs()
+        val temp = File.createTempFile("ytdlp-seed-", ".tmp", cacheDir)
+        try {
+            resources.openRawResource(R.raw.ytdlp).use { input ->
+                FileOutputStream(temp).use { output -> input.copyTo(output) }
+            }
+            if (temp.length() >= MIN_YTDLP_BYTES) {
+                if (target.exists()) target.delete()
+                if (!temp.renameTo(target)) {
+                    temp.inputStream().use { input ->
+                        FileOutputStream(target).use { output -> input.copyTo(output) }
+                    }
+                }
+                ydlPrefs.edit().putString("dlpVersion", BUNDLED_YTDLP_VERSION).apply()
+                mediaPrefs.edit().putString("seeded_ytdlp_version", BUNDLED_YTDLP_VERSION).apply()
+            }
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun refreshYtdlpBestEffort(force: Boolean): Boolean {
+        val mediaPrefs = getSharedPreferences(MEDIA_PREFS, Context.MODE_PRIVATE)
+        val ydlPrefs = getSharedPreferences(YDL_PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val lastCheck = mediaPrefs.getLong("last_ytdlp_check_ms", 0L)
+        if (!force && now - lastCheck < YTDLP_REFRESH_INTERVAL_MS) return false
+
+        return try {
+            mediaPrefs.edit().putLong("last_ytdlp_check_ms", now).apply()
+            val remoteTag = fetchLatestYtdlpTag() ?: return false
+            val currentVersion = ydlPrefs.getString("dlpVersion", null).orEmpty()
+            if (isVersionAtLeast(currentVersion, remoteTag)) return false
+
+            val temp = File.createTempFile("ytdlp-upd-", ".tmp", cacheDir)
+            try {
+                val conn = (URL("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp")
+                    .openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000
+                    readTimeout = 30_000
+                    setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersionSafe()}")
+                }
+                conn.inputStream.use { input ->
+                    FileOutputStream(temp).use { output -> input.copyTo(output) }
+                }
+                if (temp.length() < MIN_YTDLP_BYTES || !isValidYtdlpBinary(temp)) return false
+
+                val target = ytdlpBinaryFile()
+                target.parentFile?.mkdirs()
+                if (target.exists()) target.delete()
+                if (!temp.renameTo(target)) {
+                    temp.inputStream().use { input ->
+                        FileOutputStream(target).use { output -> input.copyTo(output) }
+                    }
+                }
+                ydlPrefs.edit().putString("dlpVersion", remoteTag).apply()
+                true
+            } finally {
+                temp.delete()
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun fetchLatestYtdlpTag(): String? {
+        val conn = (URL("https://github.com/yt-dlp/yt-dlp/releases/latest")
+            .openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            requestMethod = "HEAD"
+            connectTimeout = 5_000
+            readTimeout = 5_000
+            setRequestProperty("User-Agent", "DocuMorphPro-Android/${getAppVersionSafe()}")
+        }
+        val location = conn.getHeaderField("Location").orEmpty()
+        conn.disconnect()
+        return Regex("""/tag/([^/?#]+)""").find(location)?.groupValues?.getOrNull(1)
+    }
+
+    private fun isValidYtdlpBinary(file: File): Boolean {
+        val header = ByteArray(256)
+        val count = file.inputStream().use { it.read(header) }
+        if (count < 32) return false
+        for (i in 0 until count - 3) {
+            if (header[i] == 0x50.toByte() && header[i + 1] == 0x4B.toByte() &&
+                header[i + 2] == 0x03.toByte() && header[i + 3] == 0x04.toByte()
+            ) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun isVersionAtLeast(current: String, target: String): Boolean {
+        val currentParts = Regex("""\d+""").findAll(current).mapNotNull { it.value.toIntOrNull() }.toList()
+        val targetParts = Regex("""\d+""").findAll(target).mapNotNull { it.value.toIntOrNull() }.toList()
+        if (currentParts.isEmpty() || targetParts.isEmpty()) return false
+        val maxLen = maxOf(currentParts.size, targetParts.size)
+        for (i in 0 until maxLen) {
+            val a = currentParts.getOrElse(i) { 0 }
+            val b = targetParts.getOrElse(i) { 0 }
+            if (a != b) return a > b
+        }
+        return true
+    }
+
+    private fun getAppVersionSafe(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.4"
+    } catch (_: Exception) {
+        "2.0.4"
+    }
+
+    private fun buildMediaRequest(
+        url: String,
+        format: String,
+        quality: Int,
+        jobDir: File
+    ): YoutubeDLRequest {
+        val request = YoutubeDLRequest(url)
+        request.addOption("--no-playlist")
+        request.addOption("--no-mtime")
+        request.addOption("--no-part")
+        request.addOption("--socket-timeout", "30")
+        request.addOption("--retries", "3")
+        request.addOption("--fragment-retries", "3")
+        request.addOption("--max-filesize", "500M")
+        request.addOption("--restrict-filenames")
+        request.addOption("-o", File(jobDir, "%(title).80s-%(id)s.%(ext)s").absolutePath)
+        if (format == "mp3") {
+            request.addOption("-f", "ba/b")
+            request.addOption("-x")
+            request.addOption("--audio-format", "mp3")
+            request.addOption("--audio-quality", "192K")
+            request.addOption("--prefer-ffmpeg")
+            request.addOption("--embed-metadata")
+        } else {
+            val height = quality.coerceIn(360, 1080)
+            request.addOption("-S", "vcodec:h264,acodec:aac,ext:mp4:m4a")
+            request.addOption("-f", "bv*[height<=$height]+ba/b[height<=$height]/bv*+ba/b")
+            request.addOption("--merge-output-format", "mp4")
+        }
+        return request
+    }
+
+    private fun executeMediaJob(
+        requestId: String,
+        processId: String,
+        url: String,
+        format: String,
+        quality: Int,
+        jobDir: File
+    ) {
+        val request = buildMediaRequest(url, format, quality, jobDir)
+        YoutubeDL.getInstance().execute(request, processId) { progress, _, _ ->
+            val pct = progress.toDouble()
+            val stage = when {
+                pct < 0.0 -> "Analizando enlace..."
+                pct >= 99.5 -> if (format == "mp3") "Convirtiendo a MP3..." else "Empaquetando video MP4..."
+                else -> "Descargando en el teléfono"
+            }
+            deliverBridgeCallback(
+                requestId,
+                JSONObject().put("progress", pct).put("stage", stage)
+            )
+        }
+    }
+
+    private fun findOutputMediaFile(jobDir: File, format: String): Pair<File, String> {
+        val candidates = jobDir.listFiles()
+            ?.filter {
+                it.isFile && it.length() > 0 &&
+                    it.extension.lowercase() !in setOf("part", "ytdl", "tmp", "log")
+            }
+            ?.sortedByDescending { it.length() }
+            .orEmpty()
+        val mimeOrder = if (format == "mp3") {
+            listOf("mp3" to "audio/mpeg", "m4a" to "audio/mp4", "aac" to "audio/aac", "opus" to "audio/webm")
+        } else {
+            listOf("mp4" to "video/mp4", "mkv" to "video/x-matroska", "webm" to "video/webm")
+        }
+        for ((ext, mime) in mimeOrder) {
+            val match = candidates.firstOrNull { it.extension.equals(ext, ignoreCase = true) }
+            if (match != null) return match to mime
+        }
+        error("No se generó un archivo compatible.")
+    }
+
+    private fun isCanceledError(error: Throwable): Boolean {
+        var cur: Throwable? = error
+        while (cur != null) {
+            if (cur is YoutubeDL.CanceledException || cur is InterruptedException) return true
+            cur = cur.cause
+        }
+        return false
+    }
+
+    private fun formatMediaError(error: Throwable): String {
+        if (isCanceledError(error)) return "Descarga cancelada."
+        if (error is IllegalArgumentException && !error.message.isNullOrBlank()) {
+            return error.message!!
+        }
+        val raw = error.message.orEmpty()
+        val lower = raw.lowercase()
+        return when {
+            listOf("private video", "login required", "sign in", "log in", "login_required", "private post")
+                .any { it in lower } ->
+                "El video es privado o requiere iniciar sesión."
+            listOf("confirm you're not a bot", "confirm you’re not a bot", "ip address is blocked", "http error 429")
+                .any { it in lower } ->
+                "La plataforma bloqueó temporalmente esta conexión. Inténtalo más tarde."
+            listOf("video unavailable", "video is unavailable", "not available", "unable to extract webpage video data")
+                .any { it in lower } ->
+                "Este video no está disponible o la plataforma cambió su formato."
+            listOf("timed out", "unable to resolve", "network is unreachable", "failed to connect", "connection")
+                .any { it in lower } ->
+                "Comprueba tu conexión a Internet e inténtalo de nuevo."
+            else -> {
+                val tail = raw.lineSequence().lastOrNull { it.isNotBlank() }?.take(200).orEmpty()
+                if (tail.isNotBlank()) "No se pudo descargar: $tail" else "No se pudo descargar el video."
+            }
+        }
+    }
+
     private fun deliverBridgeCallback(requestId: String, payload: JSONObject) {
         val idJson = JSONObject.quote(requestId)
         val payloadJson = JSONObject.quote(payload.toString())
@@ -387,56 +675,74 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun downloadMedia(requestId: String, url: String, format: String, quality: Int) {
+        fun cancelMediaDownload(): Boolean {
+            val processId = activeMediaProcessId ?: return false
+            Thread {
+                try {
+                    YoutubeDL.getInstance().destroyProcessById(processId)
+                } catch (_: Exception) {
+                }
+            }.start()
+            return true
+        }
+
+        @JavascriptInterface
+        fun downloadMedia(requestId: String, rawUrl: String, format: String, quality: Int) {
             if (!mediaBusy.compareAndSet(false, true)) {
-                deliverBridgeCallback(requestId, JSONObject().put("ok", false).put("error", "Ya hay una descarga en curso."))
+                deliverBridgeCallback(
+                    requestId,
+                    JSONObject().put("ok", false).put("error", "Ya hay una descarga en curso.")
+                )
                 return
             }
             Thread {
                 var jobDir: File? = null
+                val processId = "media-$requestId"
+                activeMediaProcessId = processId
                 try {
-                    val uri = Uri.parse(url)
-                    val host = uri.host?.lowercase().orEmpty()
-                    val allowed = listOf("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "fb.watch")
-                    require(uri.scheme == "https" && allowed.any { host == it || host.endsWith(".$it") } && uri.userInfo == null) {
-                        "Usa un enlace HTTPS de YouTube, TikTok, Instagram o Facebook."
-                    }
+                    val url = extractSupportedMediaUrl(rawUrl)
                     require(format == "mp3" || format == "mp4") { "Formato inválido" }
-                    YoutubeDL.getInstance().init(applicationContext)
-                    FFmpeg.getInstance().init(applicationContext)
+
+                    deliverBridgeCallback(
+                        requestId,
+                        JSONObject().put("progress", 0.0).put("stage", "Preparando motor de video")
+                    )
+                    val refreshed = ensureMediaEngineReady(forceRefresh = false)
+
                     jobDir = File(cacheDir, "media-${UUID.randomUUID()}").apply { mkdirs() }
-                    val request = YoutubeDLRequest(url)
-                    request.addOption("--no-playlist")
-                    request.addOption("--no-mtime")
-                    request.addOption("--socket-timeout", "30")
-                    request.addOption("--retries", "3")
-                    request.addOption("--max-filesize", "500M")
-                    request.addOption("--restrict-filenames")
-                    request.addOption("-o", File(jobDir, "%(title).80s-%(id)s.%(ext)s").absolutePath)
-                    if (format == "mp3") {
-                        request.addOption("-x")
-                        request.addOption("--audio-format", "mp3")
-                        request.addOption("--audio-quality", "192K")
-                        request.addOption("--embed-metadata")
-                    } else {
-                        val height = quality.coerceIn(360, 1080)
-                        request.addOption("-f", "bv*[height<=$height][ext=mp4]+ba[ext=m4a]/b[height<=$height][ext=mp4]/b[height<=$height]")
-                        request.addOption("--merge-output-format", "mp4")
-                        request.addOption("--recode-video", "mp4")
-                    }
                     runOnUiThread { if (!isDestroyed && !isFinishing) webView.keepScreenOn = true }
-                    YoutubeDL.getInstance().execute(request, "mobile-media") { progress, _, _ ->
-                        deliverBridgeCallback(requestId, JSONObject().put("progress", progress.toDouble()).put("stage", "Descargando y convirtiendo en el teléfono"))
+
+                    try {
+                        executeMediaJob(requestId, processId, url, format, quality, jobDir)
+                    } catch (firstError: Exception) {
+                        if (isCanceledError(firstError)) throw firstError
+                        if (!refreshed && refreshYtdlpBestEffort(force = true)) {
+                            jobDir.listFiles()?.forEach { it.deleteRecursively() }
+                            deliverBridgeCallback(
+                                requestId,
+                                JSONObject().put("progress", 0.0).put("stage", "Reintentando con motor actualizado")
+                            )
+                            executeMediaJob(requestId, processId, url, format, quality, jobDir)
+                        } else {
+                            throw firstError
+                        }
                     }
-                    val output = jobDir.listFiles()?.firstOrNull { it.extension == format && it.length() > 0 }
-                        ?: error("No se generó un archivo compatible.")
-                    val location = saveStreamToDownloads(output.name, if (format == "mp3") "audio/mpeg" else "video/mp4") { out ->
+
+                    val (output, mimeType) = findOutputMediaFile(jobDir, format)
+                    val location = saveStreamToDownloads(output.name, mimeType) { out ->
                         output.inputStream().use { it.copyTo(out) }
                     }
-                    deliverBridgeCallback(requestId, JSONObject().put("ok", true).put("location", location))
+                    deliverBridgeCallback(
+                        requestId,
+                        JSONObject().put("ok", true).put("location", location)
+                    )
                 } catch (e: Exception) {
-                    deliverBridgeCallback(requestId, JSONObject().put("ok", false).put("error", "No se pudo descargar. Comprueba Internet y que el video sea público. " + (e.message ?: "Error del motor").takeLast(600)))
+                    deliverBridgeCallback(
+                        requestId,
+                        JSONObject().put("ok", false).put("error", formatMediaError(e))
+                    )
                 } finally {
+                    activeMediaProcessId = null
                     jobDir?.deleteRecursively()
                     mediaBusy.set(false)
                     runOnUiThread { if (!isDestroyed && !isFinishing) webView.keepScreenOn = false }

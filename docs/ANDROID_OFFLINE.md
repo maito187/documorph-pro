@@ -1,4 +1,4 @@
-# Android autónomo 2.0.4
+# Android autónomo 2.0.5
 
 El APK procesa documentos en el teléfono, sin servidor PC/LAN ni Render.
 
@@ -9,13 +9,13 @@ El APK procesa documentos en el teléfono, sin servidor PC/LAN ni Render.
 
 ## Correcciones
 
-Eliminada la conexión a servidores externos y restringida la navegación del WebView. Corregida la compresión que reutilizaba un buffer transferido a PDF.js y podía producir archivos vacíos. Habilitado el diálogo para insertar texto; corregidas las anotaciones en páginas rotadas (girar antes de anotar). Reparados caracteres de la interfaz y habilitado zoom. Incorporadas fuentes y CMaps offline; desactivada evaluación dinámica en PDF.js. Límites de 20 PDF para unir y 30 imágenes para convertir.
+Eliminada la conexión a servidores externos y restringida la navegación del WebView. Corregida la compresión que reutilizaba un buffer transferido a PDF.js y podía producir archivos vacíos. Habilitado el diálogo para insertar texto; corregidas las anotaciones en páginas rotadas (girar antes de anotar). Reparados caracteres de la interfaz y habilitado zoom. Incorporadas fuentes y CMaps offline; desactivada evaluación dinámica en PDF.js. Actualizado el motor `yt-dlp` integrado a `2026.11.23` con auto-refresco directo y remux MP4 sin recodificación por CPU para corregir descargas de YouTube y TikTok en el teléfono, además de botón cancelar y extracción de enlaces pegados. Límites de 20 PDF para unir y 30 imágenes para convertir.
 
 PDF a Word extrae texto digital o crea una réplica visual con imágenes ajustadas y saltos de página. Avisa si no hay texto digital. No incluye OCR ni reconstrucción exacta de tablas editables. La compresión equilibrada/máxima convierte las páginas a imágenes; el modo suave conserva texto.
 
 ## Validación
 
-- `node tests/android_offline.test.cjs`: 11 comprobaciones aprobadas con bibliotecas reales y DOM de prueba: inicio sin red, unión, extracción, división ZIP, rangos inválidos, compresión suave, transferencia de buffer simulada, DOCX, PDF sin texto, callbacks del motor multimedia y ausencia de conexiones de documentos.
+- `node tests/android_offline.test.cjs`: 12 comprobaciones aprobadas con bibliotecas reales y DOM de prueba: inicio sin red, unión, extracción, división ZIP, rangos inválidos, compresión suave, transferencia de buffer simulada, DOCX, PDF sin texto, callbacks del motor multimedia, extracción de enlace TikTok/MP3/cancelación y ausencia de conexiones de documentos.
 - `android/gradlew.bat :app:assembleRelease :app:lintRelease`: compilación satisfactoria, Lint con 0 errores y 6 advertencias (versiones de dependencias y metadatos de backup/icono).
 - El APK utiliza la configuración de firma local existente.
 - No había teléfono ni emulador conectado. Pendiente: instalación física, guardado/compartir, renderizado y gestos WebView, y descargas reales MP4/MP3. La prueba de callbacks no ejecuta el motor nativo.

@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-APP_VERSION = "2.0.4"
+APP_VERSION = "2.0.5"
 APP_REPO = "maito187/documorph-pro"
 RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 ALLOWED_DOWNLOAD_PREFIX = f"https://github.com/{APP_REPO}/releases/download/"

@@ -1131,53 +1131,137 @@
         };
     }
 
-    // 11-14. VIDEO Y MÚSICA (YOUTUBE, TIKTOK, INSTAGRAM, FACEBOOK VÍA SERVIDOR PC/LAN)
+    // 11-14. VIDEO Y MÚSICA (YOUTUBE, TIKTOK, INSTAGRAM, FACEBOOK DIRECTO EN EL TELÉFONO)
+    const MEDIA_ALLOWED_HOSTS = ['youtube.com', 'youtu.be', 'tiktok.com', 'instagram.com', 'facebook.com', 'fb.watch'];
     let mediaRequest = null;
+
+    function extractMediaUrl(raw) {
+        const match = String(raw || '').match(/https?:\/\/[^\s"'<>]+/i);
+        const candidate = (match ? match[0] : String(raw || '').trim()).replace(/[.,;:!?)\]"']+$/, '');
+        if (!candidate) return '';
+        return candidate.replace(/^http:\/\//i, 'https://');
+    }
+
+    function isAllowedMediaUrl(url) {
+        if (!/^https:\/\//i.test(url)) return false;
+        const hostMatch = url.match(/^https:\/\/([^/?#:]+)/i);
+        const host = (hostMatch ? hostMatch[1] : '').toLowerCase();
+        return MEDIA_ALLOWED_HOSTS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+    }
+
+    function setMediaUiBusy(busy, stageText = '') {
+        const button = document.getElementById('mMediaGoBtn');
+        const cancelBtn = document.getElementById('mMediaCancelBtn');
+        const progressWrap = document.getElementById('mMediaProgressWrap');
+        const status = document.getElementById('mMediaStatus');
+        if (button) {
+            button.disabled = busy;
+            button.textContent = busy ? 'Procesando en el teléfono...' : 'Descargar en este teléfono';
+        }
+        if (cancelBtn) cancelBtn.style.display = busy ? 'block' : 'none';
+        if (progressWrap && busy) progressWrap.style.display = 'block';
+        if (status && stageText) status.textContent = stageText;
+    }
+
     window.__androidBridgeResolve = (id, raw) => {
         if (!mediaRequest || mediaRequest.id !== id) return;
         let payload;
         try { payload = JSON.parse(raw); } catch { return; }
         const status = document.getElementById('mMediaStatus');
+        const fill = document.getElementById('mMediaProgressFill');
         if ('progress' in payload) {
-            if (status) status.textContent = `${payload.stage} (${Math.max(0, Math.round(payload.progress))}%)`;
+            const pct = Number(payload.progress);
+            const clamped = Number.isFinite(pct) && pct >= 0 ? Math.max(0, Math.min(100, Math.round(pct))) : null;
+            if (fill && clamped !== null) fill.style.width = `${clamped}%`;
+            if (status) {
+                status.textContent = clamped !== null ? `${payload.stage} (${clamped}%)` : String(payload.stage || 'Procesando...');
+            }
             return;
         }
+        if (fill && payload.ok) fill.style.width = '100%';
+        const progressWrap = document.getElementById('mMediaProgressWrap');
+        if (progressWrap && !payload.ok) progressWrap.style.display = 'none';
         if (status) status.textContent = payload.ok ? payload.location : payload.error;
         showToast(payload.ok ? 'Archivo preparado en el teléfono' : (payload.error || 'Error al descargar'));
         mediaRequest = null;
-        const button = document.getElementById('mMediaGoBtn');
-        if (button) { button.disabled = false; button.textContent = 'Descargar en este teléfono'; }
+        setMediaUiBusy(false);
     };
 
     function renderMedia(header, platform) {
-        const titles = { youtube: 'Video y música', tiktok: 'Videos de TikTok', instagram: 'Videos de Instagram', facebook: 'Videos de Facebook' };
+        const meta = {
+            youtube: {
+                title: 'Video y música',
+                placeholder: 'https://www.youtube.com/watch?v=... o Shorts',
+            },
+            tiktok: {
+                title: 'Videos de TikTok',
+                placeholder: 'https://www.tiktok.com/@.../video/... o vm.tiktok.com/...',
+            },
+            instagram: {
+                title: 'Videos de Instagram',
+                placeholder: 'https://www.instagram.com/reel/...',
+            },
+            facebook: {
+                title: 'Videos de Facebook',
+                placeholder: 'https://www.facebook.com/... o fb.watch/...',
+            },
+        }[platform] || { title: 'Video y música', placeholder: 'https://...' };
+
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
-                <h2>${escapeHtml(titles[platform] || 'Video y música')}</h2>
+                <h2>${escapeHtml(meta.title)}</h2>
                 <p class="m-panel-desc">Descarga y convierte directamente en este teléfono. Necesita Internet, sin PC ni servidor. Mantén la aplicación abierta mientras termina. La disponibilidad depende del sitio y del video público.</p>
-                <div class="m-field"><label for="mMediaUrl">Enlace HTTPS del video</label><input id="mMediaUrl" type="url" placeholder="https://..." autocapitalize="off"></div>
+                <div class="m-field"><label for="mMediaUrl">Enlace HTTPS del video</label><input id="mMediaUrl" type="url" placeholder="${escapeHtml(meta.placeholder)}" autocapitalize="off"></div>
                 <div class="m-field"><label for="mMediaFmt">Formato</label><select id="mMediaFmt"><option value="mp4">Video MP4</option><option value="mp3">Audio MP3 (192 kbps)</option></select></div>
-                <div class="m-field"><label for="mMediaQual">Calidad máxima de video</label><select id="mMediaQual"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option><option value="480">480p (menos espacio)</option></select></div>
+                <div class="m-field" id="mMediaQualWrap"><label for="mMediaQual">Calidad máxima de video</label><select id="mMediaQual"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option><option value="480">480p (menos espacio)</option></select></div>
                 <button type="button" class="m-primary-btn" id="mMediaGoBtn">Descargar en este teléfono</button>
+                <button type="button" class="m-secondary-btn" id="mMediaCancelBtn" style="display:none;width:100%;margin-top:8px;">Cancelar descarga</button>
+                <div class="m-progress-bar" id="mMediaProgressWrap" style="display:none;margin-top:12px;"><div id="mMediaProgressFill"></div></div>
                 <div id="mMediaStatus" class="m-panel-desc" role="status" aria-live="polite"></div>
             </div>`;
         bindBack();
+
+        const fmtEl = document.getElementById('mMediaFmt');
+        const qualWrap = document.getElementById('mMediaQualWrap');
+        const syncQualityVisibility = () => {
+            if (qualWrap && fmtEl) qualWrap.style.display = fmtEl.value === 'mp3' ? 'none' : 'block';
+        };
+        if (fmtEl) fmtEl.addEventListener('change', syncQualityVisibility);
+        syncQualityVisibility();
+
         const button = document.getElementById('mMediaGoBtn');
-        if (mediaRequest) {
-            button.disabled = true;
-            document.getElementById('mMediaStatus').textContent = 'Hay una descarga en curso en el teléfono...';
+        const cancelBtn = document.getElementById('mMediaCancelBtn');
+        if (cancelBtn) {
+            cancelBtn.onclick = () => {
+                if (!mediaRequest) return;
+                const status = document.getElementById('mMediaStatus');
+                if (status) status.textContent = 'Cancelando descarga...';
+                window.AndroidBridge?.cancelMediaDownload?.();
+            };
         }
+
+        if (mediaRequest) {
+            setMediaUiBusy(true, 'Hay una descarga en curso en el teléfono...');
+        }
+
         button.onclick = () => {
-            const url = document.getElementById('mMediaUrl').value.trim();
-            if (!/^https:\/\//i.test(url)) return showToast('Pega un enlace HTTPS válido.');
+            const url = extractMediaUrl(document.getElementById('mMediaUrl').value);
+            if (!isAllowedMediaUrl(url)) {
+                return showToast('Pega un enlace HTTPS válido de YouTube, TikTok, Instagram o Facebook.');
+            }
             if (!window.AndroidBridge?.downloadMedia) return showToast('Esta función necesita el APK Android actualizado.');
             const id = 'media_' + Date.now();
             mediaRequest = { id };
-            button.disabled = true;
-            button.textContent = 'Procesando en el teléfono...';
-            document.getElementById('mMediaStatus').textContent = 'Preparando motor local...';
+            const fill = document.getElementById('mMediaProgressFill');
+            if (fill) fill.style.width = '0%';
+            setMediaUiBusy(true, 'Preparando motor local...');
             try {
-                window.AndroidBridge.downloadMedia(id, url, document.getElementById('mMediaFmt').value, Number(document.getElementById('mMediaQual').value));
+                window.AndroidBridge.downloadMedia(
+                    id,
+                    url,
+                    fmtEl.value,
+                    Number(document.getElementById('mMediaQual').value)
+                );
             } catch (e) {
                 window.__androidBridgeResolve(id, JSON.stringify({ ok: false, error: e.message }));
             }

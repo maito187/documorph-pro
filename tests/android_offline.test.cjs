@@ -28,13 +28,14 @@ class Element {
 }
 const ids = ['mCatalog','mWorkspace','mToast','mSubVersion','mHomeBtn','mBtnTheme','mBtnUpdate'];
 for (const id of ids) elements.set(id, new Element(id));
-const cards = ['merge','split','compress','pdf-to-word','media-youtube'].map(tool => { const el = new Element(tool); el['data-tool'] = tool; return el; });
+const cards = ['merge','split','compress','pdf-to-word','media-youtube','media-tiktok'].map(tool => { const el = new Element(tool); el['data-tool'] = tool; return el; });
 const el = id => elements.get(id);
-let saved = null, networkCalls = 0, mediaArgs = null;
+let saved = null, networkCalls = 0, mediaArgs = null, mediaCanceled = false;
 global.window = { PDFLib, JSZip, pdfjsLib, AndroidBridge: {
   getAppVersion: () => '2.0.4',
   saveBase64File: (filename, mime, base64) => { saved = { filename, mime, bytes: Buffer.from(base64, 'base64') }; return '{"ok":true}'; },
-  downloadMedia: (...args) => { mediaArgs = args; }
+  downloadMedia: (...args) => { mediaArgs = args; },
+  cancelMediaDownload: () => { mediaCanceled = true; return true; }
 } };
 global.document = { getElementById: el, querySelectorAll: () => [], documentElement: new Element('root') };
 global.fetch = async () => { networkCalls++; throw Error('Network disabled in offline test'); };
@@ -78,8 +79,15 @@ async function fixture(name, pages, text = true) {
   open('pdf-to-word'); await input(await fixture('escaneado',1,false)); el('mWordMode').value='text'; await run(); assert.match(el('mToast').textContent,/no tiene texto digital/); console.log('PASS scanned PDF explains visual mode instead of producing empty Word');
   open('media-youtube'); el('mMediaUrl').value='https://www.youtube.com/watch?v=example'; el('mMediaFmt').value='mp4'; el('mMediaQual').value='720'; el('mMediaGoBtn').onclick();
   assert.equal(mediaArgs[1],'https://www.youtube.com/watch?v=example'); assert.equal(mediaArgs[3],720);
-  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({progress:42,stage:'Descargando'})); assert.match(el('mMediaStatus').textContent,/42/);
+  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({progress:-1,stage:'Analizando enlace...'})); assert.equal(el('mMediaStatus').textContent,'Analizando enlace...');
+  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({progress:42,stage:'Descargando'})); assert.match(el('mMediaStatus').textContent,/42%/);
   window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({ok:true,location:'Descargas/DocuMorphPro/test.mp4'})); assert.equal(el('mMediaGoBtn').disabled,false); console.log('PASS media uses native engine and receives progress/completion');
+  open('media-tiktok'); el('mMediaUrl').value='Mira este clip https://vm.tiktok.com/ZMexample/!'; el('mMediaFmt').value='mp3'; el('mMediaFmt').events.change();
+  assert.equal(el('mMediaQualWrap').style.display,'none');
+  el('mMediaGoBtn').onclick();
+  assert.equal(mediaArgs[1],'https://vm.tiktok.com/ZMexample/'); assert.equal(mediaArgs[2],'mp3');
+  el('mMediaCancelBtn').onclick(); assert.equal(mediaCanceled,true);
+  window.__androidBridgeResolve(mediaArgs[0],JSON.stringify({ok:false,error:'Descarga cancelada.'})); assert.equal(el('mMediaGoBtn').disabled,false); console.log('PASS tiktok share URL extraction, mp3 quality toggle, and cancel');
   assert.equal(networkCalls,0); console.log('PASS all document operations without network');
 })().catch(e=>{console.error(e);process.exitCode=1});
 

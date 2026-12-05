@@ -4,7 +4,7 @@
   <p><strong>Suite privada de PDF, Word, imágenes y descarga multimedia para Windows y Android</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-2.0.4-0078ff?style=flat-square" alt="Versión 2.0.4" />
+    <img src="https://img.shields.io/badge/version-2.0.5-0078ff?style=flat-square" alt="Versión 2.0.5" />
     <img src="https://img.shields.io/badge/Python-FastAPI%20%2B%20PyMuPDF-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python + FastAPI" />
     <img src="https://img.shields.io/badge/Android-APK%20Offline-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android APK" />
     <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20Android-0078d4?style=flat-square" alt="Windows x64 | Android" />
@@ -13,7 +13,7 @@
 </div>
 
 > [!NOTE]
-> **Versión `2.0.0` para escritorio Windows, web local/Render y aplicación móvil Android (APK).** Procesamiento local privado sin cuentas ni telemetría, con sesiones aisladas, pruebas unitarias reales y empaquetado reproducible. Consulta el [estado detallado](docs/STATUS.md) y el [informe de validación](docs/VALIDATION.md).
+> **Versión `2.0.5` para escritorio Windows, web local/Render y aplicación móvil Android (APK).** Procesamiento local privado sin cuentas ni telemetría, con sesiones aisladas, pruebas unitarias reales y empaquetado reproducible. Consulta el [estado detallado](docs/STATUS.md) y el [informe de validación](docs/VALIDATION.md).
 
 ---
 
