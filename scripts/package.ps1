@@ -15,9 +15,14 @@ if (Test-Path $PortableZip) { Remove-Item $PortableZip -Force }
 Write-Host "[package] Creando $PortableZip ..." -ForegroundColor Cyan
 Compress-Archive -Path $DistDir -DestinationPath $PortableZip -CompressionLevel Optimal
 
-$InnoPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-if (Test-Path $InnoPath) {
-    Write-Host "[package] Compilando instalador con Inno Setup 6..." -ForegroundColor Cyan
+$InnoCandidates = @(
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+)
+$InnoPath = $InnoCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($InnoPath) {
+    Write-Host "[package] Compilando instalador con Inno Setup 6 ($InnoPath)..." -ForegroundColor Cyan
     & $InnoPath "/O$ArtifactsDir" "/FDocuMorphPro-Setup" (Join-Path $Root "installer\DocuMorphPro.iss")
     if ($LASTEXITCODE -ne 0) { throw "ISCC fallo." }
 } else {

@@ -34,12 +34,11 @@
 
 ## Inicio rápido
 
-### Windows (Escritorio)
+### Windows (Instalador)
 
-1. Descarga **`DocuMorphPro-Portable.zip`** (o el instalador si está disponible) desde [**Releases**](../../releases/latest).
-2. Extrae el contenido manteniendo la carpeta `_internal` junto a `DocuMorphPro.exe`.
-3. Ejecuta **`DocuMorphPro.exe`** (o `iniciar_aplicacion.bat` en código fuente). La ventana nativa inicia el servidor local aislado en `127.0.0.1` y limpia archivos temporales automáticamente.
-4. Usa el botón de versión en la cabecera para comprobar nuevas versiones publicadas en GitHub Releases.
+1. Descarga **`DocuMorphPro-Setup.exe`** desde [**Releases**](../../releases/latest) e instálalo (creará automáticamente el acceso directo **DocuMorph Pro** en tu Escritorio y Menú Inicio).
+2. Ejecuta **DocuMorph Pro**. La ventana nativa inicia el servidor local aislado en `127.0.0.1` y limpia archivos temporales automáticamente.
+3. Usa el botón de versión en la cabecera para comprobar nuevas versiones publicadas en GitHub Releases.
 
 ### Android (Teléfonos)
 

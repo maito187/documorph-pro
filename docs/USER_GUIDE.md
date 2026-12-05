@@ -2,8 +2,8 @@
 
 ## 1. Windows (Escritorio)
 
-1. Descarga `DocuMorphPro-Portable.zip` desde Releases y extrae la carpeta completa (mantén `_internal` junto a `DocuMorphPro.exe`).
-2. Abre `DocuMorphPro.exe`. La app inicia un servidor local en `127.0.0.1` y abre la ventana nativa.
+1. Descarga `DocuMorphPro-Setup.exe` desde Releases e instálalo (o usa el ejecutable portable de `artifacts/`).
+2. Abre **DocuMorph Pro**. La app inicia un servidor local en `127.0.0.1` y abre la ventana nativa.
 3. Si deseas comprobar si hay una versión nueva en GitHub, pulsa el botón de versión (`v2.0.0`) en la barra superior.
 
 ## 2. Android (Teléfono)
