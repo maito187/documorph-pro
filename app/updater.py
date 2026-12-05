@@ -13,9 +13,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-APP_VERSION = "2.0.6"
+APP_VERSION = "2.0.7"
 APP_REPO = "maito187/documorph-pro"
 RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
+RELEASES_LATEST_WEB = f"https://github.com/{APP_REPO}/releases/latest"
 ALLOWED_DOWNLOAD_PREFIX = f"https://github.com/{APP_REPO}/releases/download/"
 INSTALLER_ASSET_NAME = "DocuMorphPro-Setup.exe"
 APK_ASSET_NAME = "DocuMorphPro-Android.apk"
@@ -63,6 +64,69 @@ def _select_asset(assets: list, name: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _probe_asset_size(url: str, timeout: float = 8.0) -> int:
+    req = urllib.request.Request(
+        url,
+        method="HEAD",
+        headers={"User-Agent": f"DocuMorphPro/{APP_VERSION}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_len = resp.headers.get("Content-Length") or "0"
+            return int(raw_len) if raw_len.isdigit() else 0
+    except (OSError, ValueError, urllib.error.URLError):
+        return 0
+
+
+def _fetch_release_via_redirect(timeout: float = 10.0) -> Dict[str, Any]:
+    """Resuelve la última versión vía redirección web cuando api.github.com limita el tráfico."""
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    req = urllib.request.Request(
+        RELEASES_LATEST_WEB,
+        method="HEAD",
+        headers={"User-Agent": f"DocuMorphPro/{APP_VERSION}"},
+    )
+    location = ""
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            location = str(resp.headers.get("Location") or resp.geturl() or "")
+    except urllib.error.HTTPError as exc:
+        location = str(exc.headers.get("Location") or "") if exc.headers else ""
+        if not location:
+            raise
+    match = re.search(r"/releases/tag/([^/?#]+)", location)
+    if not match:
+        raise RuntimeError("No se pudo resolver la última versión publicada en GitHub.")
+    tag = match.group(1)
+    windows_url = f"{ALLOWED_DOWNLOAD_PREFIX}{tag}/{INSTALLER_ASSET_NAME}"
+    apk_url = f"{ALLOWED_DOWNLOAD_PREFIX}{tag}/{APK_ASSET_NAME}"
+    return {
+        "tag_name": tag,
+        "name": f"DocuMorph Pro {tag}",
+        "body": f"Publicación oficial {tag} disponible en GitHub Releases.",
+        "html_url": f"https://github.com/{APP_REPO}/releases/tag/{tag}",
+        "draft": False,
+        "prerelease": False,
+        "assets": [
+            {
+                "name": INSTALLER_ASSET_NAME,
+                "browser_download_url": windows_url,
+                "size": _probe_asset_size(windows_url, timeout=timeout),
+            },
+            {
+                "name": APK_ASSET_NAME,
+                "browser_download_url": apk_url,
+                "size": 0,
+            },
+        ],
+    }
+
+
 def fetch_latest_release(timeout: float = 12.0) -> Dict[str, Any]:
     req = urllib.request.Request(
         RELEASES_API,
@@ -77,9 +141,12 @@ def fetch_latest_release(timeout: float = 12.0) -> Dict[str, Any]:
                 raise RuntimeError("No se pudo consultar GitHub Releases.")
             payload = json.loads(resp.read(1024 * 1024).decode("utf-8"))
     except (OSError, ValueError, urllib.error.URLError) as exc:
-        raise RuntimeError(
-            "No se pudo consultar GitHub (revisa tu conexión a Internet o inténtalo más tarde)."
-        ) from exc
+        try:
+            payload = _fetch_release_via_redirect(timeout=timeout)
+        except (OSError, ValueError, urllib.error.URLError, RuntimeError):
+            raise RuntimeError(
+                "No se pudo consultar GitHub (revisa tu conexión a Internet o inténtalo más tarde)."
+            ) from exc
 
     if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
         raise RuntimeError("La última publicación no es una versión estable.")
@@ -154,7 +221,7 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
         raise RuntimeError("URL de descarga no autorizada.")
 
     expected_size = int(asset.get("size") or 0)
-    if not (MIN_INSTALLER_BYTES <= expected_size <= MAX_INSTALLER_BYTES):
+    if expected_size and not (MIN_INSTALLER_BYTES <= expected_size <= MAX_INSTALLER_BYTES):
         raise RuntimeError("Tamaño del instalador publicado inválido.")
 
     expected_sha256 = parse_sha256_digest(asset.get("digest"))
@@ -178,7 +245,10 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
         raise
 
     actual_size = target_path.stat().st_size
-    if actual_size != expected_size:
+    if not (MIN_INSTALLER_BYTES <= actual_size <= MAX_INSTALLER_BYTES):
+        target_path.unlink(missing_ok=True)
+        raise RuntimeError("El instalador descargado tiene un tamaño inválido.")
+    if expected_size and actual_size != expected_size:
         target_path.unlink(missing_ok=True)
         raise RuntimeError(
             f"El instalador descargado está incompleto ({actual_size} de {expected_size} bytes)."

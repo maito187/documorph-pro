@@ -93,6 +93,24 @@ class UpdaterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "SHA-256"):
                 updater.download_and_launch_installer()
 
+    def test_fetch_latest_release_falls_back_to_web_redirect_on_api_403(self):
+        err = updater.urllib.error.HTTPError(updater.RELEASES_API, 403, "rate limit exceeded", {}, None)
+        fake_redirect = updater.urllib.error.HTTPError(
+            updater.RELEASES_LATEST_WEB,
+            302,
+            "Found",
+            {"Location": "https://github.com/maito187/documorph-pro/releases/tag/v9.9.9"},
+            None,
+        )
+        redirect_opener = Mock()
+        redirect_opener.open.side_effect = fake_redirect
+        with patch.object(updater.urllib.request, "urlopen", side_effect=err), \
+             patch.object(updater.urllib.request, "build_opener", return_value=redirect_opener), \
+             patch.object(updater, "_probe_asset_size", return_value=2_000_000):
+            payload = updater.fetch_latest_release()
+        self.assertEqual(payload["tag_name"], "v9.9.9")
+        self.assertEqual(payload["assets"][0]["size"], 2_000_000)
+
     def test_api_update_check_endpoint(self):
         client = TestClient(main.app)
         sample = {

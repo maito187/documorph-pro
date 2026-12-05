@@ -396,7 +396,8 @@ class MainActivity : AppCompatActivity() {
 
         return try {
             mediaPrefs.edit().putLong("last_ytdlp_check_ms", now).apply()
-            val remoteTag = fetchLatestYtdlpTag() ?: return false
+            val remoteTag = fetchLatestReleaseTag("https://github.com/yt-dlp/yt-dlp/releases/latest")
+                ?: return false
             val currentVersion = ydlPrefs.getString("dlpVersion", null).orEmpty()
             if (isVersionAtLeast(currentVersion, remoteTag)) return false
 
@@ -431,9 +432,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun fetchLatestYtdlpTag(): String? {
-        val conn = (URL("https://github.com/yt-dlp/yt-dlp/releases/latest")
-            .openConnection() as HttpURLConnection).apply {
+    private fun fetchLatestReleaseTag(latestUrl: String): String? {
+        val conn = (URL(latestUrl).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
             requestMethod = "HEAD"
             connectTimeout = 5_000
@@ -603,10 +603,22 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
-        fun getAppVersion(): String = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.4"
-        } catch (_: Exception) {
-            "2.0.4"
+        fun getAppVersion(): String = getAppVersionSafe()
+
+        @JavascriptInterface
+        fun checkLatestRelease(): String {
+            return try {
+                val tag = fetchLatestReleaseTag("https://github.com/maito187/documorph-pro/releases/latest")
+                    ?: return JSONObject().put("ok", false).toString()
+                JSONObject()
+                    .put("ok", true)
+                    .put("tag_name", tag)
+                    .put("releaseUrl", "https://github.com/maito187/documorph-pro/releases/tag/$tag")
+                    .put("apkUrl", "https://github.com/maito187/documorph-pro/releases/download/$tag/DocuMorphPro-Android.apk")
+                    .toString()
+            } catch (_: Exception) {
+                JSONObject().put("ok", false).toString()
+            }
         }
 
         @JavascriptInterface

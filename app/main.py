@@ -97,6 +97,16 @@ app = FastAPI(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
+@app.middleware("http")
+async def disable_frontend_cache(request: Request, call_next):
+    """Evita que Edge WebView2 muestre versiones antiguas cacheadas tras actualizar."""
+    response = await call_next(request)
+    path = request.url.path.lower()
+    if path == "/" or path.endswith((".html", ".js", ".css", "/assets/logo.png", "/assets/favicon.ico")):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request_handler(request: Request, exc: RequestValidationError):
     # Evita devolver NaN/Infinity o imágenes completas en los errores de entrada.

@@ -237,26 +237,55 @@
         return false;
     }
 
+    async function resolveLatestAndroidRelease() {
+        try {
+            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store' });
+            if (res.ok) {
+                const rel = await res.json();
+                const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+                return {
+                    tag: String(rel.tag_name || '').replace(/^v/i, ''),
+                    apkUrl: (apkAsset && apkAsset.browser_download_url) || '',
+                    apkDigest: (apkAsset && apkAsset.digest) || '',
+                    releaseUrl: rel.html_url || `https://github.com/${REPO}/releases`,
+                    body: String(rel.body || ''),
+                };
+            }
+        } catch {}
+        if (window.AndroidBridge?.checkLatestRelease) {
+            try {
+                const fallback = JSON.parse(window.AndroidBridge.checkLatestRelease());
+                if (fallback.ok && fallback.tag_name) {
+                    return {
+                        tag: String(fallback.tag_name).replace(/^v/i, ''),
+                        apkUrl: fallback.apkUrl || '',
+                        apkDigest: '',
+                        releaseUrl: fallback.releaseUrl || `https://github.com/${REPO}/releases`,
+                        body: '',
+                    };
+                }
+            } catch {}
+        }
+        throw new Error('No se pudo consultar GitHub Releases.');
+    }
+
     async function checkAndroidUpdates(silent = true) {
         const banner = document.getElementById('mUpdateBanner');
         const updateBtn = document.getElementById('mBtnUpdate');
         try {
             if (!silent) showToast('Comprobando última versión en GitHub...');
-            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store' });
-            if (!res.ok) throw new Error();
-            const rel = await res.json();
-            const tag = String(rel.tag_name || '').replace(/^v/i, '');
+            const rel = await resolveLatestAndroidRelease();
+            const tag = rel.tag;
             const newer = Boolean(tag && isNewerSemver(tag, APP_VERSION));
             if (updateBtn) updateBtn.classList.toggle('has-update', newer);
 
             if (newer && banner) {
-                const apkAsset = (rel.assets || []).find(a => /\.apk$/i.test(a.name || ''));
-                const preview = String(rel.body || '')
+                const preview = rel.body
                     .split('\n')
                     .map(s => s.replace(/^#+\s*/, '').trim())
                     .filter(Boolean)
                     .slice(0, 2)
-                    .join(' · ') || 'Nuevas mejoras disponibles.';
+                    .join(' · ') || 'Nueva actualización disponible en GitHub Releases.';
                 banner.innerHTML = `
                     <span class="m-update-badge">Nueva actualización · v${escapeHtml(tag)}</span>
                     <h3>DocuMorph Pro v${escapeHtml(tag)} disponible</h3>
@@ -268,10 +297,10 @@
                 `;
                 banner.style.display = 'block';
                 document.getElementById('mInstallApkBtn').onclick = () => {
-                    if (apkAsset && window.AndroidBridge && window.AndroidBridge.downloadAndInstallApk) {
-                        window.AndroidBridge.downloadAndInstallApk(apkAsset.browser_download_url, apkAsset.digest || '');
+                    if (rel.apkUrl && window.AndroidBridge && window.AndroidBridge.downloadAndInstallApk) {
+                        window.AndroidBridge.downloadAndInstallApk(rel.apkUrl, rel.apkDigest || '');
                     } else {
-                        const url = (apkAsset && apkAsset.browser_download_url) || rel.html_url || `https://github.com/${REPO}/releases`;
+                        const url = rel.apkUrl || rel.releaseUrl;
                         if (window.AndroidBridge) window.AndroidBridge.openExternalUrl(url);
                         else window.open(url, '_blank');
                     }
@@ -280,6 +309,24 @@
                     banner.style.display = 'none';
                 };
             } else if (!silent) {
+                if (banner) {
+                    banner.innerHTML = `
+                        <span class="m-update-badge">Actualizado · v${escapeHtml(APP_VERSION)}</span>
+                        <h3>Ya tienes la última versión</h3>
+                        <p>Estás ejecutando DocuMorph Pro v${escapeHtml(APP_VERSION)}.</p>
+                        <div class="m-update-btns">
+                            <button type="button" id="mOpenReleasesBtn">Ver publicaciones</button>
+                            <button type="button" id="mDismissUpdBtn">Cerrar</button>
+                        </div>
+                    `;
+                    banner.style.display = 'block';
+                    document.getElementById('mOpenReleasesBtn').onclick = () => {
+                        const url = rel.releaseUrl || `https://github.com/${REPO}/releases`;
+                        if (window.AndroidBridge) window.AndroidBridge.openExternalUrl(url);
+                        else window.open(url, '_blank');
+                    };
+                    document.getElementById('mDismissUpdBtn').onclick = () => { banner.style.display = 'none'; };
+                }
                 showToast(`Estás usando la última versión (v${APP_VERSION}).`);
             }
         } catch {

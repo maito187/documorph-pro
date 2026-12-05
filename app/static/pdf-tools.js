@@ -722,20 +722,28 @@
                     modal.setAttribute('aria-modal', 'true');
                     document.body.appendChild(modal);
                 }
-                const notesText = (info.notes || '').trim() || 'Consulta el detalle completo de cambios en GitHub Releases.';
+                const notesText = (info.notes || '').trim() || (
+                    info.available
+                        ? 'Consulta el detalle completo de cambios en GitHub Releases.'
+                        : `Estás ejecutando DocuMorph Pro v${info.current_version}, la última versión publicada.`
+                );
+                const heading = info.available
+                    ? `Actualización disponible: v${api.escapeHtml(info.latest_version)}`
+                    : `DocuMorph Pro v${api.escapeHtml(info.current_version)} está al día`;
                 modal.innerHTML = `
                     <div class="modal-card update-modal-card">
-                        <h3>Actualización disponible: v${api.escapeHtml(info.latest_version)}</h3>
-                        <p class="modal-subtitle">${api.escapeHtml(info.release_name || 'Nueva publicación oficial en GitHub Releases')}</p>
+                        <h3>${heading}</h3>
+                        <p class="modal-subtitle">${api.escapeHtml(info.release_name || 'Publicación oficial en GitHub Releases')}</p>
                         <div class="update-version-row">
                             <span>Instalada: <strong>v${api.escapeHtml(info.current_version)}</strong></span>
-                            <span>Disponible: <strong>v${api.escapeHtml(info.latest_version)}</strong></span>
+                            <span>Última en GitHub: <strong>v${api.escapeHtml(info.latest_version)}</strong></span>
                         </div>
                         <div class="update-notes-box">${api.escapeHtml(notesText)}</div>
                         <div class="update-modal-actions">
-                            ${info.installable ? `<button type="button" class="btn-primary" id="ptModalInstallBtn">${isInstalling ? 'Descargando e instalando…' : 'Actualizar e instalar ahora'}</button>` : ''}
-                            ${info.windows_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.windows_url)}" target="_blank" rel="noopener">Descargar Windows (.exe)</a>` : ''}
-                            ${info.apk_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.apk_url)}" target="_blank" rel="noopener">Descargar APK</a>` : ''}
+                            ${info.available && info.installable ? `<button type="button" class="btn-primary" id="ptModalInstallBtn">${isInstalling ? 'Descargando e instalando…' : 'Actualizar e instalar ahora'}</button>` : ''}
+                            ${info.available && info.windows_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.windows_url)}" target="_blank" rel="noopener">Descargar Windows (.exe)</a>` : ''}
+                            ${info.available && info.apk_url ? `<a class="btn-secondary" href="${api.escapeHtml(info.apk_url)}" target="_blank" rel="noopener">Descargar APK</a>` : ''}
+                            <button type="button" class="btn-secondary" id="ptRecheckUpdateBtn">Comprobar de nuevo</button>
                             <a class="btn-secondary" href="${api.escapeHtml(info.release_url)}" target="_blank" rel="noopener">Ver en GitHub</a>
                             <button type="button" class="btn-secondary" id="ptCloseUpdateModal">Cerrar</button>
                         </div>
@@ -743,26 +751,27 @@
                 `;
                 modal.style.display = 'flex';
                 document.getElementById('ptModalInstallBtn')?.addEventListener('click', () => triggerSelfInstall(info));
+                document.getElementById('ptRecheckUpdateBtn')?.addEventListener('click', async () => {
+                    const refreshed = await fetchUpdateStatus(false);
+                    if (refreshed) showUpdateModal(refreshed);
+                });
                 document.getElementById('ptCloseUpdateModal')?.addEventListener('click', () => {
                     modal.style.display = 'none';
                 });
             }
 
             btn.addEventListener('click', async () => {
-                if (latestInfo?.available) {
-                    showUpdateModal(latestInfo);
-                    return;
-                }
                 api.showToast('Buscando actualizaciones en GitHub Releases...', 'info');
                 const info = await fetchUpdateStatus(false);
-                if (!info) return;
+                if (!info) {
+                    if (latestInfo) showUpdateModal(latestInfo);
+                    return;
+                }
                 if (info.available) {
                     sessionStorage.removeItem('documorph_dismissed_update');
                     renderUpdateBanner(info);
-                    showUpdateModal(info);
-                } else {
-                    api.showToast(`DocuMorph Pro v${info.current_version} está actualizado.`, 'success');
                 }
+                showUpdateModal(info);
             });
 
             // Comprobación automática al iniciar y cada 30 minutos
