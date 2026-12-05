@@ -184,6 +184,68 @@ class MainActivity : AppCompatActivity() {
         return Base64.decode(clean, Base64.DEFAULT)
     }
 
+    private fun saveStreamToDownloads(
+        filename: String,
+        mimeType: String,
+        writer: (java.io.OutputStream) -> Unit
+    ): String {
+        val safeName = sanitizeFileName(filename)
+        val resolvedMime = mimeType.ifBlank { "application/octet-stream" }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
+                put(
+                    MediaStore.Downloads.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/DocuMorphPro"
+                )
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("No se pudo crear el archivo en Descargas.")
+            try {
+                contentResolver.openOutputStream(uri)?.use { writer(it) }
+                    ?: throw IllegalStateException("No se pudo escribir en Descargas.")
+                values.clear()
+                values.put(MediaStore.Downloads.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+            } catch (e: Exception) {
+                contentResolver.delete(uri, null, null)
+                throw e
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val downloadsDir = File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "DocuMorphPro"
+            )
+            downloadsDir.mkdirs()
+            val outFile = File(downloadsDir, safeName)
+            FileOutputStream(outFile).use { writer(it) }
+        }
+
+        runOnUiThread {
+            Toast.makeText(
+                this@MainActivity,
+                "Guardado en Descargas/DocuMorphPro/$safeName",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        return "Descargas/DocuMorphPro/$safeName"
+    }
+
+    private fun deliverBridgeCallback(requestId: String, payload: JSONObject) {
+        val idJson = JSONObject.quote(requestId)
+        val payloadJson = JSONObject.quote(payload.toString())
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.__androidBridgeResolve && window.__androidBridgeResolve($idJson, $payloadJson);",
+                null
+            )
+        }
+    }
+
     inner class AndroidBridge {
         @JavascriptInterface
         fun getAppVersion(): String = try {
@@ -270,6 +332,100 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun lanJsonRequest(urlStr: String, method: String, bodyJson: String, sessionId: String): String {
+            return try {
+                val parsed = Uri.parse(urlStr)
+                val scheme = parsed.scheme?.lowercase() ?: ""
+                if (scheme != "http" && scheme != "https") {
+                    return JSONObject().put("ok", false).put("status", 400).put("error", "URL inválida").toString()
+                }
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    requestMethod = method
+                    connectTimeout = 10000
+                    readTimeout = 30000
+                    setRequestProperty("Accept", "application/json")
+                    if (sessionId.isNotBlank()) setRequestProperty("X-Session-ID", sessionId)
+                    if (bodyJson.isNotBlank() && method != "GET") {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        outputStream.use { it.write(bodyJson.toByteArray(Charsets.UTF_8)) }
+                    }
+                }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+                val text = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                JSONObject()
+                    .put("ok", code in 200..299)
+                    .put("status", code)
+                    .put("body", text)
+                    .toString()
+            } catch (e: Exception) {
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", 0)
+                    .put("error", e.message ?: "No se pudo conectar con el servidor")
+                    .toString()
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadRemoteFile(urlStr: String, fallbackName: String, mimeType: String, sessionId: String): String {
+            return try {
+                val parsed = Uri.parse(urlStr)
+                val scheme = parsed.scheme?.lowercase() ?: ""
+                if (scheme != "http" && scheme != "https") {
+                    return JSONObject().put("ok", false).put("error", "URL inválida").toString()
+                }
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 180000
+                    instanceFollowRedirects = true
+                    if (sessionId.isNotBlank()) setRequestProperty("X-Session-ID", sessionId)
+                }
+                if (conn.responseCode !in 200..299) {
+                    return JSONObject().put("ok", false).put("error", "Error HTTP ${conn.responseCode}").toString()
+                }
+                val disp = conn.getHeaderField("Content-Disposition")
+                val safeName = sanitizeFileName(URLUtil.guessFileName(urlStr, disp, mimeType).ifBlank { fallbackName })
+                val resolvedMime = (conn.contentType ?: mimeType).ifBlank { "application/octet-stream" }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DocuMorphPro")
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("No se pudo crear archivo en Descargas.")
+                    conn.inputStream.use { inp ->
+                        contentResolver.openOutputStream(uri)?.use { out -> inp.copyTo(out) }
+                    }
+                    values.clear()
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    contentResolver.update(uri, values, null, null)
+                } else {
+                    @Suppress("DEPRECATION")
+                    val downloadsDir = File(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                        "DocuMorphPro"
+                    )
+                    downloadsDir.mkdirs()
+                    val outFile = File(downloadsDir, safeName)
+                    conn.inputStream.use { inp ->
+                        FileOutputStream(outFile).use { out -> inp.copyTo(out) }
+                    }
+                }
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "Descargado en Descargas/DocuMorphPro/$safeName", Toast.LENGTH_LONG).show()
+                }
+                JSONObject().put("ok", true).put("filename", safeName).toString()
+            } catch (e: Exception) {
+                JSONObject().put("ok", false).put("error", e.message ?: "Error al descargar").toString()
+            }
+        }
+
+        @JavascriptInterface
         fun openExternalUrl(url: String) {
             runOnUiThread {
                 try {
@@ -283,49 +439,87 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveBase64File(filename: String, mimeType: String, base64Data: String): String {
             return try {
-                val safeName = sanitizeFileName(filename)
                 val bytes = decodeBase64Payload(base64Data)
-                val resolvedMime = mimeType.ifBlank { "application/octet-stream" }
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
-                        put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
-                        put(
-                            MediaStore.Downloads.RELATIVE_PATH,
-                            Environment.DIRECTORY_DOWNLOADS + "/DocuMorphPro"
-                        )
-                        put(MediaStore.Downloads.IS_PENDING, 1)
-                    }
-                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                        ?: throw IllegalStateException("No se pudo crear el archivo en Descargas.")
-                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        ?: throw IllegalStateException("No se pudo escribir en Descargas.")
-                    values.clear()
-                    values.put(MediaStore.Downloads.IS_PENDING, 0)
-                    contentResolver.update(uri, values, null, null)
-                } else {
-                    @Suppress("DEPRECATION")
-                    val downloadsDir = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                        "DocuMorphPro"
-                    )
-                    downloadsDir.mkdirs()
-                    val outFile = File(downloadsDir, safeName)
-                    FileOutputStream(outFile).use { it.write(bytes) }
-                }
-
-                runOnUiThread {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Guardado en Descargas/DocuMorphPro/$safeName",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                JSONObject().put("ok", true).put("location", "Descargas/DocuMorphPro/$safeName").toString()
+                val location = saveStreamToDownloads(filename, mimeType) { it.write(bytes) }
+                JSONObject().put("ok", true).put("location", location).toString()
             } catch (e: Exception) {
                 JSONObject().put("ok", false).put("error", e.message ?: "Error al guardar").toString()
             }
+        }
+
+        @JavascriptInterface
+        fun serverRequestAsync(
+            requestId: String,
+            method: String,
+            urlStr: String,
+            sessionId: String,
+            jsonBody: String
+        ) {
+            Thread {
+                val out = JSONObject()
+                try {
+                    if (!urlStr.startsWith("http://") && !urlStr.startsWith("https://")) {
+                        throw IllegalArgumentException("URL de servidor inválida")
+                    }
+                    val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                        requestMethod = if (method.equals("POST", true)) "POST" else if (method.equals("DELETE", true)) "DELETE" else "GET"
+                        connectTimeout = 12000
+                        readTimeout = 30000
+                        setRequestProperty("Accept", "application/json")
+                        if (sessionId.isNotBlank()) {
+                            setRequestProperty("X-Session-ID", sessionId)
+                        }
+                        if (requestMethod == "POST") {
+                            doOutput = true
+                            setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                            outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
+                        }
+                    }
+                    val code = conn.responseCode
+                    val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+                    val bodyText = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                    out.put("ok", code in 200..299).put("status", code).put("body", bodyText)
+                } catch (e: Exception) {
+                    out.put("ok", false).put("status", 0).put("error", e.message ?: "Error de conexión")
+                }
+                deliverBridgeCallback(requestId, out)
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun downloadServerFileAsync(
+            requestId: String,
+            urlStr: String,
+            sessionId: String,
+            filename: String,
+            mimeType: String
+        ) {
+            Thread {
+                val out = JSONObject()
+                try {
+                    if (!urlStr.startsWith("http://") && !urlStr.startsWith("https://")) {
+                        throw IllegalArgumentException("URL de descarga inválida")
+                    }
+                    val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000
+                        readTimeout = 180000
+                        if (sessionId.isNotBlank()) {
+                            setRequestProperty("X-Session-ID", sessionId)
+                        }
+                    }
+                    val code = conn.responseCode
+                    if (code !in 200..299) {
+                        throw IllegalStateException("El servidor devolvió HTTP $code")
+                    }
+                    val location = saveStreamToDownloads(filename, mimeType) { output ->
+                        conn.inputStream.use { input -> input.copyTo(output, 64 * 1024) }
+                    }
+                    out.put("ok", true).put("location", location)
+                } catch (e: Exception) {
+                    out.put("ok", false).put("error", e.message ?: "Error al descargar")
+                }
+                deliverBridgeCallback(requestId, out)
+            }.start()
         }
 
         @JavascriptInterface

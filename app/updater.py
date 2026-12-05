@@ -1,4 +1,4 @@
-"""ComprobaciÃ³n y descarga verificada de actualizaciones desde GitHub Releases."""
+﻿"""ComprobaciÃƒÂ³n y descarga verificada de actualizaciones desde GitHub Releases."""
 
 import hashlib
 import json
@@ -78,11 +78,11 @@ def fetch_latest_release(timeout: float = 12.0) -> Dict[str, Any]:
             payload = json.loads(resp.read(1024 * 1024).decode("utf-8"))
     except (OSError, ValueError, urllib.error.URLError) as exc:
         raise RuntimeError(
-            "No se pudo consultar GitHub (revisa tu conexiÃ³n a Internet o intÃ©ntalo mÃ¡s tarde)."
+            "No se pudo consultar GitHub (revisa tu conexiÃƒÂ³n a Internet o intÃƒÂ©ntalo mÃƒÂ¡s tarde)."
         ) from exc
 
     if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
-        raise RuntimeError("La Ãºltima publicaciÃ³n no es una versiÃ³n estable.")
+        raise RuntimeError("La ÃƒÂºltima publicaciÃƒÂ³n no es una versiÃƒÂ³n estable.")
     return payload
 
 
@@ -132,22 +132,22 @@ def _update_dir() -> Path:
 
 
 def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
-    """Descarga DocuMorphPro-Setup.exe, verifica tamaÃ±o y SHA-256 y ejecuta la actualizaciÃ³n."""
+    """Descarga DocuMorphPro-Setup.exe, verifica tamaÃƒÂ±o y SHA-256 y ejecuta la actualizaciÃƒÂ³n."""
     if sys.platform != "win32" or os.environ.get("RENDER"):
-        raise RuntimeError("La instalaciÃ³n automÃ¡tica solo estÃ¡ disponible en Windows local.")
+        raise RuntimeError("La instalaciÃƒÂ³n automÃƒÂ¡tica solo estÃƒÂ¡ disponible en Windows local.")
 
     release = fetch_latest_release()
     tag = str(release.get("tag_name", "")).strip()
     if not is_newer_version(tag, APP_VERSION):
-        raise ValueError(f"Ya tienes la Ãºltima versiÃ³n (v{APP_VERSION}).")
+        raise ValueError(f"Ya tienes la ÃƒÂºltima versiÃƒÂ³n (v{APP_VERSION}).")
 
     latest = tag.lstrip("vV")
     if parse_semver(latest) is None:
-        raise RuntimeError("La versiÃ³n publicada no tiene un formato vÃ¡lido.")
+        raise RuntimeError("La versiÃƒÂ³n publicada no tiene un formato vÃƒÂ¡lido.")
 
     asset = _select_asset(release.get("assets") or [], INSTALLER_ASSET_NAME)
     if asset is None:
-        raise RuntimeError(f"La nueva versiÃ³n no incluye {INSTALLER_ASSET_NAME}.")
+        raise RuntimeError(f"La nueva versiÃƒÂ³n no incluye {INSTALLER_ASSET_NAME}.")
 
     download_url = str(asset.get("browser_download_url") or "")
     if not download_url.startswith(ALLOWED_DOWNLOAD_PREFIX):
@@ -155,7 +155,7 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
 
     expected_size = int(asset.get("size") or 0)
     if not (MIN_INSTALLER_BYTES <= expected_size <= MAX_INSTALLER_BYTES):
-        raise RuntimeError("TamaÃ±o del instalador publicado invÃ¡lido.")
+        raise RuntimeError("TamaÃƒÂ±o del instalador publicado invÃƒÂ¡lido.")
 
     expected_sha256 = parse_sha256_digest(asset.get("digest"))
     target_path = _update_dir() / f"DocuMorphPro-Setup-{latest}.exe"
@@ -170,7 +170,7 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
             while chunk := resp.read(128 * 1024):
                 total += len(chunk)
                 if total > MAX_INSTALLER_BYTES:
-                    raise RuntimeError("El instalador supera el tamaÃ±o mÃ¡ximo permitido.")
+                    raise RuntimeError("El instalador supera el tamaÃƒÂ±o mÃƒÂ¡ximo permitido.")
                 out.write(chunk)
     except Exception:
         if target_path.exists():
@@ -181,14 +181,14 @@ def download_and_launch_installer(exit_callback=None) -> Dict[str, Any]:
     if actual_size != expected_size:
         target_path.unlink(missing_ok=True)
         raise RuntimeError(
-            f"El instalador descargado estÃ¡ incompleto ({actual_size} de {expected_size} bytes)."
+            f"El instalador descargado estÃƒÂ¡ incompleto ({actual_size} de {expected_size} bytes)."
         )
 
     if expected_sha256:
         actual_sha256 = _sha256_file(target_path)
         if actual_sha256 != expected_sha256:
             target_path.unlink(missing_ok=True)
-            raise RuntimeError("La verificaciÃ³n SHA-256 del instalador fallÃ³.")
+            raise RuntimeError("La verificaciÃƒÂ³n SHA-256 del instalador fallÃƒÂ³.")
 
     creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     subprocess.Popen(

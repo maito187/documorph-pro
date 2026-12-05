@@ -1,4 +1,4 @@
-#define MyAppName "DocuMorph Pro"
+﻿#define MyAppName "DocuMorph Pro"
 #define MyAppVersion "2.0.1"
 #define MyAppExeName "DocuMorphPro.exe"
 

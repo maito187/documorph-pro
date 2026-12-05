@@ -1,9 +1,9 @@
 /* ============================================================
-   DocuMorph Pro Mobile (Android Offline Engine) v2.0.0
+   DocuMorph Pro Mobile (Android Offline + LAN Bridge) v2.0.2
    ============================================================ */
 (() => {
     const REPO = 'maito187/documorph-pro';
-    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.1';
+    const APP_VERSION = (window.AndroidBridge && window.AndroidBridge.getAppVersion()) || '2.0.2';
     const subVerEl = document.getElementById('mSubVersion');
     if (subVerEl) subVerEl.textContent = `Offline Android · v${APP_VERSION}`;
 
@@ -16,7 +16,7 @@
     const toastEl = document.getElementById('mToast');
     let toastTimer = null;
     let currentTool = null;
-    let lastResult = null; // { filename, mime, bytes }
+    let lastResult = null;
 
     function showToast(msg) {
         toastEl.textContent = msg;
@@ -107,6 +107,7 @@
         workspaceEl.style.display = 'none';
         workspaceEl.innerHTML = '';
         catalogEl.style.display = 'block';
+        refreshLanStatusBar();
     }
 
     window.handleAndroidBack = () => {
@@ -122,6 +123,36 @@
         const root = document.documentElement;
         root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
+
+    function refreshLanStatusBar() {
+        const el = document.getElementById('mLanBarStatus');
+        const saved = localStorage.getItem('documorph_lan_url');
+        if (el) {
+            el.textContent = saved
+                ? `Servidor configurado: ${saved}`
+                : 'Conecta el teléfono a tu PC para descargar videos/MP3 o abrir el panel web completo.';
+        }
+    }
+    refreshLanStatusBar();
+
+    // Filtros de categoría
+    document.querySelectorAll('#mFilters .m-filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+            document.querySelectorAll('#mFilters .m-filter-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            const filter = pill.getAttribute('data-filter');
+            document.querySelectorAll('#mToolsGrid .m-card').forEach(card => {
+                if (filter === 'all') {
+                    card.style.display = '';
+                } else {
+                    const cats = (card.getAttribute('data-cat') || '').split(' ');
+                    card.style.display = cats.includes(filter) ? '' : 'none';
+                }
+            });
+        });
+    });
+
+    // Actualizaciones automáticas
     function isNewerSemver(latest, current) {
         const pa = String(latest || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
         const pb = String(current || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -195,16 +226,19 @@
         lastResult = null;
         catalogEl.style.display = 'none';
         workspaceEl.style.display = 'block';
-
         const header = `<button type="button" class="m-back-btn" id="mBackBtn">← Todas las herramientas</button>`;
 
         if (tool === 'merge') return renderMerge(header);
         if (tool === 'split') return renderSplit(header);
+        if (tool === 'edit-pdf') return renderEditPdf(header);
         if (tool === 'compress') return renderCompress(header);
         if (tool === 'images-to-pdf') return renderImagesToPdf(header);
         if (tool === 'pdf-to-images') return renderPdfToImages(header);
         if (tool === 'pdf-to-word') return renderPdfToWord(header);
-        if (tool === 'image-studio') return renderImageStudio(header);
+        if (tool === 'image-ico') return renderImageIco(header);
+        if (tool === 'image-format') return renderImageFormat(header);
+        if (tool === 'remove-bg') return renderRemoveBg(header);
+        if (tool.startsWith('media-')) return renderMedia(header, tool.replace('media-', ''));
         if (tool === 'lan-server') return renderLanServer(header);
     }
 
@@ -218,7 +252,7 @@
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
                 <h2>Unir PDF</h2>
-                <p class="m-panel-desc">Selecciona 2 o más documentos PDF y ordénalos antes de combinar.</p>
+                <p class="m-panel-desc">Selecciona de 2 a 20 documentos PDF y ordénalos antes de combinar.</p>
                 <input type="file" id="mFileIn" accept=".pdf,application/pdf" multiple hidden>
                 <button type="button" class="m-pick-btn" id="mPickBtn">+ Seleccionar archivos PDF</button>
                 <div class="m-list" id="mList"></div>
@@ -232,11 +266,7 @@
         bindBack();
         const fileIn = document.getElementById('mFileIn');
         document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            files.push(...Array.from(fileIn.files || []));
-            fileIn.value = '';
-            draw();
-        };
+        fileIn.onchange = () => { files.push(...Array.from(fileIn.files || [])); fileIn.value = ''; draw(); };
         function draw() {
             const list = document.getElementById('mList');
             list.innerHTML = files.map((f, i) => `
@@ -249,16 +279,12 @@
                     </div>
                 </div>`).join('');
             list.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.up);
-                if (i > 0) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); }
+                const i = Number(b.dataset.up); if (i > 0) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; draw(); }
             });
             list.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.dn);
-                if (i < files.length - 1) { [files[i + 1], files[i]] = [files[i], files[i + 1]]; draw(); }
+                const i = Number(b.dataset.dn); if (i < files.length - 1) { [files[i + 1], files[i]] = [files[i], files[i + 1]]; draw(); }
             });
-            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
-                files.splice(Number(b.dataset.rm), 1); draw();
-            });
+            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { files.splice(Number(b.dataset.rm), 1); draw(); });
         }
         document.getElementById('mRunBtn').onclick = async () => {
             if (files.length < 2) return showToast('Selecciona al menos 2 PDF.');
@@ -277,11 +303,8 @@
                 lastResult = { filename: name, mime: 'application/pdf', bytes };
                 renderResultCard('mRes', `${merged.getPageCount()} páginas combinadas`);
                 showToast('¡PDF unido correctamente!');
-            } catch (e) {
-                showToast(e.message || 'Error al unir los PDF');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Unir archivos PDF';
-            }
+            } catch (e) { showToast(e.message || 'Error al unir los PDF'); }
+            finally { btn.disabled = false; btn.textContent = 'Unir archivos PDF'; }
         };
     }
 
@@ -325,13 +348,11 @@
                 const indices = parsePageRange(document.getElementById('mRange').value, src.getPageCount());
                 const mode = document.getElementById('mMode').value;
                 const stem = pdfFile.name.replace(/\.pdf$/i, '');
-
                 if (mode === 'extract' || indices.length === 1) {
                     const out = await window.PDFLib.PDFDocument.create();
                     const copied = await out.copyPages(src, indices);
                     copied.forEach(p => out.addPage(p));
-                    const bytes = await out.save();
-                    lastResult = { filename: `${stem}_dividido.pdf`, mime: 'application/pdf', bytes };
+                    lastResult = { filename: `${stem}_dividido.pdf`, mime: 'application/pdf', bytes: await out.save() };
                     renderResultCard('mRes', `${indices.length} páginas extraídas`);
                 } else {
                     const zip = new window.JSZip();
@@ -341,20 +362,229 @@
                         single.addPage(p);
                         zip.file(`${stem}_pag_${idx + 1}.pdf`, await single.save());
                     }
-                    const bytes = await zip.generateAsync({ type: 'uint8array' });
-                    lastResult = { filename: `${stem}_paginas.zip`, mime: 'application/zip', bytes };
+                    lastResult = { filename: `${stem}_paginas.zip`, mime: 'application/zip', bytes: await zip.generateAsync({ type: 'uint8array' }) };
                     renderResultCard('mRes', `${indices.length} archivos PDF en ZIP`);
                 }
                 showToast('¡PDF dividido con éxito!');
-            } catch (e) {
-                showToast(e.message || 'No se pudo dividir el PDF');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Dividir PDF';
-            }
+            } catch (e) { showToast(e.message || 'No se pudo dividir el PDF'); }
+            finally { btn.disabled = false; btn.textContent = 'Dividir PDF'; }
         };
     }
 
-    // 3. COMPRIMIR PDF
+    // 3. EDITAR PDF (TÁCTIL OFFLINE)
+    function renderEditPdf(header) {
+        let rawBytes = null, pdfJsDoc = null, fileName = 'documento';
+        let pageIdx = 0, totalPages = 0, editMode = 'draw', strokeColor = '#dc2626';
+        const pageEdits = {}; // pageIdx -> { rotation: 0, deleted: false, items: [] }
+
+        const getEdits = (idx) => {
+            if (!pageEdits[idx]) pageEdits[idx] = { rotation: 0, deleted: false, items: [] };
+            return pageEdits[idx];
+        };
+
+        workspaceEl.innerHTML = `${header}
+            <div class="m-panel">
+                <h2>Editar PDF</h2>
+                <p class="m-panel-desc">Dibuja o firma con el dedo, resalta, añade texto, gira o elimina páginas.</p>
+                <input type="file" id="mFileIn" accept=".pdf,application/pdf" hidden>
+                <button type="button" class="m-pick-btn" id="mPickBtn">+ Seleccionar PDF para editar</button>
+
+                <div id="mEditorArea" style="display:none;">
+                    <div class="m-page-bar">
+                        <button type="button" class="m-tool-chip" id="mPrevPg">◀</button>
+                        <span id="mPgLabel">Pág. 1 / 1</span>
+                        <button type="button" class="m-tool-chip" id="mNextPg">▶</button>
+                    </div>
+                    <div class="m-editor-toolbar">
+                        <button type="button" class="m-tool-chip active" data-em="draw">✎ Lápiz / Firma</button>
+                        <button type="button" class="m-tool-chip" data-em="highlight">🖍 Resaltar</button>
+                        <button type="button" class="m-tool-chip" data-em="text">T Texto</button>
+                        <button type="button" class="m-tool-chip" id="mRotPg">↻ Girar 90°</button>
+                        <button type="button" class="m-tool-chip" id="mDelPg">🗑 Borrar pág.</button>
+                        <button type="button" class="m-tool-chip" id="mUndoEdit">↶ Deshacer</button>
+                    </div>
+                    <div class="m-field" style="display:flex;gap:10px;align-items:center;">
+                        <label for="mEditColor" style="margin:0;">Color:</label>
+                        <input id="mEditColor" type="color" value="#dc2626" style="width:48px;height:36px;padding:2px;">
+                    </div>
+                    <div class="m-editor-stage" id="mStage">
+                        <canvas id="mEditPdfCanvas"></canvas>
+                        <canvas id="mEditOverlayCanvas"></canvas>
+                    </div>
+                    <button type="button" class="m-primary-btn" id="mSaveEditBtn">Guardar PDF editado</button>
+                </div>
+                <div id="mRes"></div>
+            </div>`;
+        bindBack();
+
+        const fileIn = document.getElementById('mFileIn');
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+        document.getElementById('mEditColor').onchange = (e) => { strokeColor = e.target.value; };
+
+        document.querySelectorAll('[data-em]').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('[data-em]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                editMode = btn.getAttribute('data-em');
+            };
+        });
+
+        fileIn.onchange = async () => {
+            const f = fileIn.files?.[0];
+            if (!f) return;
+            fileName = f.name.replace(/\.pdf$/i, '');
+            rawBytes = new Uint8Array(await f.arrayBuffer());
+            pdfJsDoc = await window.pdfjsLib.getDocument({ data: rawBytes.slice() }).promise;
+            totalPages = pdfJsDoc.numPages;
+            pageIdx = 0;
+            Object.keys(pageEdits).forEach(k => delete pageEdits[k]);
+            document.getElementById('mEditorArea').style.display = 'block';
+            await renderCurrentEditPage();
+        };
+
+        async function renderCurrentEditPage() {
+            if (!pdfJsDoc) return;
+            const ed = getEdits(pageIdx);
+            document.getElementById('mPgLabel').textContent = `Pág. ${pageIdx + 1} / ${totalPages}${ed.deleted ? ' (eliminada)' : ''}`;
+            const page = await pdfJsDoc.getPage(pageIdx + 1);
+            const vp = page.getViewport({ scale: 1.4, rotation: (page.rotate + ed.rotation) % 360 });
+            const pdfCanvas = document.getElementById('mEditPdfCanvas');
+            const ovCanvas = document.getElementById('mEditOverlayCanvas');
+            pdfCanvas.width = ovCanvas.width = Math.max(1, Math.round(vp.width));
+            pdfCanvas.height = ovCanvas.height = Math.max(1, Math.round(vp.height));
+            await page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport: vp }).promise;
+            redrawOverlay(ovCanvas, ed.items);
+        }
+
+        function redrawOverlay(canvas, items) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const item of items) {
+                if (item.type === 'stroke') {
+                    ctx.save();
+                    ctx.strokeStyle = item.color;
+                    ctx.lineWidth = item.width * canvas.width;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.globalAlpha = item.alpha;
+                    ctx.beginPath();
+                    item.pts.forEach((pt, idx) => {
+                        const x = pt[0] * canvas.width, y = pt[1] * canvas.height;
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (item.type === 'text') {
+                    ctx.save();
+                    ctx.fillStyle = item.color;
+                    const px = Math.max(14, Math.round(0.03 * canvas.height));
+                    ctx.font = `bold ${px}px sans-serif`;
+                    ctx.fillText(item.text, item.x * canvas.width, item.y * canvas.height);
+                    ctx.restore();
+                }
+            }
+        }
+
+        const ovCanvas = document.getElementById('mEditOverlayCanvas');
+        let activeStroke = null;
+        const relPos = (ev) => {
+            const r = ovCanvas.getBoundingClientRect();
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            return [Math.max(0, Math.min(1, (clientX - r.left) / r.width)), Math.max(0, Math.min(1, (clientY - r.top) / r.height))];
+        };
+
+        const startInput = (ev) => {
+            if (!pdfJsDoc) return;
+            ev.preventDefault();
+            const [nx, ny] = relPos(ev);
+            const ed = getEdits(pageIdx);
+            if (editMode === 'text') {
+                const txt = window.prompt('Escribe el texto a insertar:');
+                if (txt && txt.trim()) {
+                    ed.items.push({ type: 'text', x: nx, y: ny, text: txt.trim(), color: strokeColor });
+                    redrawOverlay(ovCanvas, ed.items);
+                }
+                return;
+            }
+            activeStroke = {
+                type: 'stroke',
+                color: editMode === 'highlight' ? '#facc15' : strokeColor,
+                width: editMode === 'highlight' ? 0.028 : 0.005,
+                alpha: editMode === 'highlight' ? 0.38 : 1.0,
+                pts: [[nx, ny]],
+            };
+            ed.items.push(activeStroke);
+            redrawOverlay(ovCanvas, ed.items);
+        };
+
+        const moveInput = (ev) => {
+            if (!activeStroke) return;
+            ev.preventDefault();
+            activeStroke.pts.push(relPos(ev));
+            redrawOverlay(ovCanvas, getEdits(pageIdx).items);
+        };
+
+        const endInput = () => { activeStroke = null; };
+        ovCanvas.addEventListener('pointerdown', startInput);
+        ovCanvas.addEventListener('pointermove', moveInput);
+        window.addEventListener('pointerup', endInput);
+
+        document.getElementById('mPrevPg').onclick = async () => { if (pageIdx > 0) { pageIdx--; await renderCurrentEditPage(); } };
+        document.getElementById('mNextPg').onclick = async () => { if (pageIdx < totalPages - 1) { pageIdx++; await renderCurrentEditPage(); } };
+        document.getElementById('mRotPg').onclick = async () => {
+            const ed = getEdits(pageIdx); ed.rotation = (ed.rotation + 90) % 360; await renderCurrentEditPage();
+        };
+        document.getElementById('mDelPg').onclick = async () => {
+            const ed = getEdits(pageIdx); ed.deleted = !ed.deleted; await renderCurrentEditPage();
+        };
+        document.getElementById('mUndoEdit').onclick = () => {
+            const ed = getEdits(pageIdx); ed.items.pop(); redrawOverlay(ovCanvas, ed.items);
+        };
+
+        document.getElementById('mSaveEditBtn').onclick = async () => {
+            if (!rawBytes) return;
+            const btn = document.getElementById('mSaveEditBtn');
+            btn.disabled = true; btn.textContent = 'Guardando PDF...';
+            try {
+                const src = await window.PDFLib.PDFDocument.load(rawBytes);
+                const out = await window.PDFLib.PDFDocument.create();
+                const keepIndices = [];
+                for (let i = 0; i < src.getPageCount(); i++) {
+                    if (!getEdits(i).deleted) keepIndices.push(i);
+                }
+                if (!keepIndices.length) throw new Error('No puedes eliminar todas las páginas.');
+
+                const copied = await out.copyPages(src, keepIndices);
+                for (let k = 0; k < keepIndices.length; k++) {
+                    const origIdx = keepIndices[k];
+                    const page = out.addPage(copied[k]);
+                    const ed = getEdits(origIdx);
+                    if (ed.rotation) {
+                        page.setRotation(window.PDFLib.degrees((page.getRotation().angle + ed.rotation) % 360));
+                    }
+                    if (ed.items.length) {
+                        const { width, height } = page.getSize();
+                        const c = document.createElement('canvas');
+                        c.width = Math.max(400, Math.round(width * 2));
+                        c.height = Math.max(400, Math.round(height * 2));
+                        redrawOverlay(c, ed.items);
+                        const pngUrl = c.toDataURL('image/png');
+                        const pngBytes = Uint8Array.from(atob(pngUrl.split(',')[1]), ch => ch.charCodeAt(0));
+                        const img = await out.embedPng(pngBytes);
+                        page.drawImage(img, { x: 0, y: 0, width, height });
+                    }
+                }
+                lastResult = { filename: `${fileName}_editado.pdf`, mime: 'application/pdf', bytes: await out.save() };
+                renderResultCard('mRes', `${keepIndices.length} páginas guardadas`);
+                showToast('¡PDF editado guardado!');
+            } catch (e) { showToast(e.message || 'Error al guardar PDF'); }
+            finally { btn.disabled = false; btn.textContent = 'Guardar PDF editado'; }
+        };
+    }
+
+    // 4. COMPRIMIR PDF
     function renderCompress(header) {
         let pdfFile = null;
         workspaceEl.innerHTML = `${header}
@@ -391,7 +621,6 @@
                 const level = document.getElementById('mLevel').value;
                 const stem = pdfFile.name.replace(/\.pdf$/i, '');
                 let outBytes;
-
                 if (level === 'lossless') {
                     const doc = await window.PDFLib.PDFDocument.load(rawBytes);
                     outBytes = await doc.save({ useObjectStreams: true });
@@ -421,15 +650,12 @@
                 lastResult = { filename: `${stem}_comprimido.pdf`, mime: 'application/pdf', bytes: outBytes };
                 renderResultCard('mRes', `Ahorro del ${savedPct}% (original ${formatBytes(rawBytes.length)})`);
                 showToast('¡PDF comprimido!');
-            } catch (e) {
-                showToast(e.message || 'Error al comprimir');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Comprimir PDF';
-            }
+            } catch (e) { showToast(e.message || 'Error al comprimir'); }
+            finally { btn.disabled = false; btn.textContent = 'Comprimir PDF'; }
         };
     }
 
-    // 4. IMÁGENES A PDF
+    // 5. IMÁGENES A PDF
     function renderImagesToPdf(header) {
         let images = [];
         workspaceEl.innerHTML = `${header}
@@ -453,11 +679,7 @@
         bindBack();
         const fileIn = document.getElementById('mFileIn');
         document.getElementById('mPickBtn').onclick = () => fileIn.click();
-        fileIn.onchange = () => {
-            images.push(...Array.from(fileIn.files || []));
-            fileIn.value = '';
-            draw();
-        };
+        fileIn.onchange = () => { images.push(...Array.from(fileIn.files || [])); fileIn.value = ''; draw(); };
         function draw() {
             const list = document.getElementById('mList');
             list.innerHTML = images.map((f, i) => `
@@ -470,16 +692,12 @@
                     </div>
                 </div>`).join('');
             list.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.up);
-                if (i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; draw(); }
+                const i = Number(b.dataset.up); if (i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; draw(); }
             });
             list.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => {
-                const i = Number(b.dataset.dn);
-                if (i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; draw(); }
+                const i = Number(b.dataset.dn); if (i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; draw(); }
             });
-            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
-                images.splice(Number(b.dataset.rm), 1); draw();
-            });
+            list.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { images.splice(Number(b.dataset.rm), 1); draw(); });
         }
         document.getElementById('mRunBtn').onclick = async () => {
             if (!images.length) return showToast('Selecciona al menos una imagen.');
@@ -493,8 +711,7 @@
                     const canvas = document.createElement('canvas');
                     canvas.width = bmp.width; canvas.height = bmp.height;
                     const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
                     ctx.drawImage(bmp, 0, 0);
                     const jpgUrl = canvas.toDataURL('image/jpeg', 0.92);
                     const jpgBytes = Uint8Array.from(atob(jpgUrl.split(',')[1]), c => c.charCodeAt(0));
@@ -514,24 +731,20 @@
                     const page = pdf.addPage([pw, ph]);
                     page.drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
                 }
-                const bytes = await pdf.save();
-                lastResult = { filename: 'imagenes_a_pdf.pdf', mime: 'application/pdf', bytes };
+                lastResult = { filename: 'imagenes_a_pdf.pdf', mime: 'application/pdf', bytes: await pdf.save() };
                 renderResultCard('mRes', `${images.length} imágenes incluidas`);
                 showToast('¡PDF creado!');
-            } catch (e) {
-                showToast(e.message || 'Error al crear el PDF');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Crear PDF';
-            }
+            } catch (e) { showToast(e.message || 'Error al crear el PDF'); }
+            finally { btn.disabled = false; btn.textContent = 'Crear PDF'; }
         };
     }
 
-    // 5. PDF A IMÁGENES
+    // 6. PDF A IMÁGENES
     function renderPdfToImages(header) {
         let pdfFile = null;
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
-                <h2>PDF a Imágenes</h2>
+                <h2>PDF a JPG / PNG</h2>
                 <p class="m-panel-desc">Exporta las páginas de tu PDF como JPG o PNG.</p>
                 <input type="file" id="mFileIn" accept=".pdf,application/pdf" hidden>
                 <button type="button" class="m-pick-btn" id="mPickBtn">+ Seleccionar PDF</button>
@@ -564,7 +777,6 @@
                 const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await pdfFile.arrayBuffer()) }).promise;
                 const stem = pdfFile.name.replace(/\.pdf$/i, '');
                 const mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
-
                 const renderPage = async (p) => {
                     const page = await pdf.getPage(p);
                     const vp = page.getViewport({ scale: dpi / 72 });
@@ -575,30 +787,24 @@
                     const dataUrl = canvas.toDataURL(mime, 0.92);
                     return Uint8Array.from(atob(dataUrl.split(',')[1]), c => c.charCodeAt(0));
                 };
-
                 if (pdf.numPages === 1) {
-                    const bytes = await renderPage(1);
-                    lastResult = { filename: `${stem}_pag_1.${fmt}`, mime, bytes };
+                    lastResult = { filename: `${stem}_pag_1.${fmt}`, mime, bytes: await renderPage(1) };
                     renderResultCard('mRes', `1 imagen ${fmt.toUpperCase()}`);
                 } else {
                     const zip = new window.JSZip();
                     for (let p = 1; p <= pdf.numPages; p++) {
                         zip.file(`${stem}_pagina_${String(p).padStart(3, '0')}.${fmt}`, await renderPage(p));
                     }
-                    const bytes = await zip.generateAsync({ type: 'uint8array' });
-                    lastResult = { filename: `${stem}_imagenes.zip`, mime: 'application/zip', bytes };
+                    lastResult = { filename: `${stem}_imagenes.zip`, mime: 'application/zip', bytes: await zip.generateAsync({ type: 'uint8array' }) };
                     renderResultCard('mRes', `${pdf.numPages} imágenes ${fmt.toUpperCase()} en ZIP`);
                 }
                 showToast('¡Imágenes exportadas!');
-            } catch (e) {
-                showToast(e.message || 'Error al exportar páginas');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Exportar páginas';
-            }
+            } catch (e) { showToast(e.message || 'Error al exportar páginas'); }
+            finally { btn.disabled = false; btn.textContent = 'Exportar páginas'; }
         };
     }
 
-    // 6. PDF A WORD (.DOCX OFFLINE)
+    // 7. PDF A WORD (.DOCX OFFLINE)
     function renderPdfToWord(header) {
         let pdfFile = null;
         workspaceEl.innerHTML = `${header}
@@ -670,154 +876,421 @@
                         const rId = `rId${p}`;
                         zip.file(`word/media/${mediaName}`, imgBytes);
                         mediaRels.push({ rId, target: `media/${mediaName}` });
-                        const emuW = 5486400; // 6 inches
+                        const emuW = 5486400;
                         const emuH = Math.round(emuW * (canvas.height / canvas.width));
                         bodyXml += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${emuW}" cy="${emuH}"/><wp:docPr id="${p}" name="${mediaName}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${p}" name="${mediaName}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emuW}" cy="${emuH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
                     }
                 }
-
                 zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
                 zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
                 zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${mediaRels.map(r => `<Relationship Id="${r.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${r.target}"/>`).join('')}</Relationships>`);
                 zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${bodyXml || '<w:p/>'}<w:sectPr/></w:body></w:document>`);
-
-                const bytes = await zip.generateAsync({ type: 'uint8array' });
-                lastResult = { filename: `${stem}.docx`, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes };
+                lastResult = { filename: `${stem}.docx`, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes: await zip.generateAsync({ type: 'uint8array' }) };
                 renderResultCard('mRes', `${pdf.numPages} páginas convertidas a Word`);
                 showToast('¡Word (.docx) generado!');
-            } catch (e) {
-                showToast(e.message || 'Error al generar Word');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Convertir a Word (.docx)';
-            }
+            } catch (e) { showToast(e.message || 'Error al generar Word'); }
+            finally { btn.disabled = false; btn.textContent = 'Convertir a Word (.docx)'; }
         };
     }
 
-    // 7. ESTUDIO DE IMÁGENES
-    function renderImageStudio(header) {
-        let imgBitmap = null, fileName = 'imagen';
+    // 8. IMAGEN A .ICO (MULTI-RESOLUCIÓN)
+    function renderImageIco(header) {
+        let imgBitmap = null, fileName = 'icono';
+        const sizesList = [16, 24, 32, 48, 64, 128, 256];
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
-                <h2>Imagen / Quitar Fondo</h2>
-                <p class="m-panel-desc">Convierte entre PNG, JPG, WebP, ICO o elimina un color de fondo.</p>
+                <h2>Imagen a .ICO</h2>
+                <p class="m-panel-desc">Crea un archivo .ICO con los tamaños de Windows seleccionados.</p>
                 <input type="file" id="mFileIn" accept="image/*" hidden>
                 <button type="button" class="m-pick-btn" id="mPickBtn">+ Elegir imagen</button>
                 <canvas id="mPreviewCanvas" class="m-canvas-preview" style="display:none;"></canvas>
                 <div class="m-field">
-                    <label for="mImgAction">Acción</label>
-                    <select id="mImgAction">
-                        <option value="png">Convertir a PNG</option>
-                        <option value="jpg">Convertir a JPG</option>
-                        <option value="webp">Convertir a WebP</option>
-                        <option value="ico">Generar icono .ICO (256px)</option>
-                        <option value="removebg">Quitar fondo (color de esquina)</option>
-                    </select>
+                    <label>Tamaños incluidos:</label>
+                    <div class="m-ico-checks">
+                        ${sizesList.map(s => `<label class="m-ico-check"><input type="checkbox" class="mIcoSz" value="${s}" checked> ${s}px</label>`).join('')}
+                    </div>
                 </div>
-                <div class="m-field" id="mTolWrap" style="display:none;">
-                    <label for="mTol">Tolerancia de color: <span id="mTolVal">30</span></label>
-                    <input type="range" id="mTol" min="5" max="100" value="30">
-                </div>
-                <button type="button" class="m-primary-btn" id="mRunBtn">Procesar imagen</button>
+                <button type="button" class="m-primary-btn" id="mRunBtn">Generar icono .ICO</button>
                 <div id="mRes"></div>
             </div>`;
         bindBack();
         const fileIn = document.getElementById('mFileIn');
         const canvas = document.getElementById('mPreviewCanvas');
-        const actionSel = document.getElementById('mImgAction');
-        actionSel.onchange = () => {
-            document.getElementById('mTolWrap').style.display = actionSel.value === 'removebg' ? 'block' : 'none';
-        };
-        document.getElementById('mTol').oninput = (e) => {
-            document.getElementById('mTolVal').textContent = e.target.value;
-        };
         document.getElementById('mPickBtn').onclick = () => fileIn.click();
         fileIn.onchange = async () => {
             const f = fileIn.files?.[0];
             if (!f) return;
             fileName = f.name.replace(/\.[^.]+$/, '');
             imgBitmap = await createImageBitmap(f);
-            canvas.width = imgBitmap.width;
-            canvas.height = imgBitmap.height;
+            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
             canvas.getContext('2d').drawImage(imgBitmap, 0, 0);
             canvas.style.display = 'block';
         };
-        document.getElementById('mRunBtn').onclick = async () => {
+        document.getElementById('mRunBtn').onclick = () => {
             if (!imgBitmap) return showToast('Elige una imagen primero.');
-            const act = actionSel.value;
+            const sizes = Array.from(document.querySelectorAll('.mIcoSz:checked')).map(c => Number(c.value));
+            if (!sizes.length) return showToast('Marca al menos un tamaño.');
+
+            const frames = sizes.map(sz => {
+                const c = document.createElement('canvas');
+                c.width = sz; c.height = sz;
+                const ctx = c.getContext('2d');
+                const scale = Math.min(sz / imgBitmap.width, sz / imgBitmap.height);
+                const dw = imgBitmap.width * scale, dh = imgBitmap.height * scale;
+                ctx.drawImage(imgBitmap, (sz - dw) / 2, (sz - dh) / 2, dw, dh);
+                const pngUrl = c.toDataURL('image/png');
+                const pngBytes = Uint8Array.from(atob(pngUrl.split(',')[1]), ch => ch.charCodeAt(0));
+                return { sz, pngBytes };
+            });
+
+            const totalBytes = 6 + (16 * frames.length) + frames.reduce((a, b) => a + b.pngBytes.length, 0);
+            const ico = new Uint8Array(totalBytes);
+            const dv = new DataView(ico.buffer);
+            dv.setUint16(0, 0, true); dv.setUint16(2, 1, true); dv.setUint16(4, frames.length, true);
+
+            let dirOffset = 6;
+            let dataOffset = 6 + (16 * frames.length);
+            for (const fr of frames) {
+                ico[dirOffset] = fr.sz >= 256 ? 0 : fr.sz;
+                ico[dirOffset + 1] = fr.sz >= 256 ? 0 : fr.sz;
+                ico[dirOffset + 2] = 0; ico[dirOffset + 3] = 0;
+                dv.setUint16(dirOffset + 4, 1, true);
+                dv.setUint16(dirOffset + 6, 32, true);
+                dv.setUint32(dirOffset + 8, fr.pngBytes.length, true);
+                dv.setUint32(dirOffset + 12, dataOffset, true);
+                ico.set(fr.pngBytes, dataOffset);
+                dirOffset += 16;
+                dataOffset += fr.pngBytes.length;
+            }
+            lastResult = { filename: `${fileName}.ico`, mime: 'image/x-icon', bytes: ico };
+            renderResultCard('mRes', `${sizes.length} tamaños (${sizes.join(', ')} px)`);
+            showToast('¡Icono .ICO generado!');
+        };
+    }
+
+    // 9. CONVERTIR FORMATO DE IMAGEN
+    function encodeBmp24(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+        const rowStride = Math.ceil((w * 3) / 4) * 4;
+        const pixelBytes = rowStride * h;
+        const bmp = new Uint8Array(54 + pixelBytes);
+        const dv = new DataView(bmp.buffer);
+        bmp[0] = 0x42; bmp[1] = 0x4D;
+        dv.setUint32(2, 54 + pixelBytes, true);
+        dv.setUint32(10, 54, true);
+        dv.setUint32(14, 40, true);
+        dv.setInt32(18, w, true);
+        dv.setInt32(22, h, true);
+        dv.setUint16(26, 1, true);
+        dv.setUint16(28, 24, true);
+        dv.setUint32(34, pixelBytes, true);
+        for (let y = 0; y < h; y++) {
+            const srcY = h - 1 - y;
+            let dst = 54 + y * rowStride;
+            for (let x = 0; x < w; x++) {
+                const s = (srcY * w + x) * 4;
+                bmp[dst++] = rgba[s + 2];
+                bmp[dst++] = rgba[s + 1];
+                bmp[dst++] = rgba[s];
+            }
+        }
+        return bmp;
+    }
+
+    function renderImageFormat(header) {
+        let imgBitmap = null, fileName = 'imagen';
+        workspaceEl.innerHTML = `${header}
+            <div class="m-panel">
+                <h2>JPG a PNG / WebP / BMP</h2>
+                <p class="m-panel-desc">Convierte cualquier imagen manteniendo su resolución intacta.</p>
+                <input type="file" id="mFileIn" accept="image/*" hidden>
+                <button type="button" class="m-pick-btn" id="mPickBtn">+ Elegir imagen</button>
+                <canvas id="mPreviewCanvas" class="m-canvas-preview" style="display:none;"></canvas>
+                <div class="m-field">
+                    <label for="mImgFmt">Formato de salida</label>
+                    <select id="mImgFmt">
+                        <option value="png">PNG (con transparencia)</option>
+                        <option value="jpg">JPG (ligero)</option>
+                        <option value="webp">WebP (moderno)</option>
+                        <option value="bmp">BMP (mapa de bits)</option>
+                    </select>
+                </div>
+                <div class="m-field">
+                    <label for="mImgQual">Calidad JPG/WebP: <span id="mQualVal">92</span>%</label>
+                    <input type="range" id="mImgQual" min="50" max="100" value="92">
+                </div>
+                <button type="button" class="m-primary-btn" id="mRunBtn">Convertir imagen</button>
+                <div id="mRes"></div>
+            </div>`;
+        bindBack();
+        const fileIn = document.getElementById('mFileIn');
+        const canvas = document.getElementById('mPreviewCanvas');
+        document.getElementById('mImgQual').oninput = (e) => { document.getElementById('mQualVal').textContent = e.target.value; };
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+        fileIn.onchange = async () => {
+            const f = fileIn.files?.[0];
+            if (!f) return;
+            fileName = f.name.replace(/\.[^.]+$/, '');
+            imgBitmap = await createImageBitmap(f);
+            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
+            canvas.getContext('2d').drawImage(imgBitmap, 0, 0);
+            canvas.style.display = 'block';
+        };
+        document.getElementById('mRunBtn').onclick = () => {
+            if (!imgBitmap) return showToast('Elige una imagen primero.');
+            const fmt = document.getElementById('mImgFmt').value;
+            const q = Number(document.getElementById('mImgQual').value) / 100;
             const work = document.createElement('canvas');
             work.width = imgBitmap.width; work.height = imgBitmap.height;
             const ctx = work.getContext('2d');
-            if (act === 'jpg') {
+            if (fmt === 'jpg' || fmt === 'bmp') {
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, work.width, work.height);
             }
             ctx.drawImage(imgBitmap, 0, 0);
-
-            if (act === 'removebg') {
-                const imgData = ctx.getImageData(0, 0, work.width, work.height);
-                const d = imgData.data;
-                const r0 = d[0], g0 = d[1], b0 = d[2];
-                const tol = Number(document.getElementById('mTol').value) * 2.5;
-                for (let i = 0; i < d.length; i += 4) {
-                    const dist = Math.hypot(d[i] - r0, d[i + 1] - g0, d[i + 2] - b0);
-                    if (dist < tol) d[i + 3] = 0;
-                }
-                ctx.putImageData(imgData, 0, 0);
-                canvas.width = work.width; canvas.height = work.height;
-                canvas.getContext('2d').drawImage(work, 0, 0);
-                const pngUrl = work.toDataURL('image/png');
-                const bytes = Uint8Array.from(atob(pngUrl.split(',')[1]), c => c.charCodeAt(0));
-                lastResult = { filename: `${fileName}_transparente.png`, mime: 'image/png', bytes };
-                renderResultCard('mRes', 'PNG transparente generado');
-                return showToast('¡Fondo eliminado!');
+            if (fmt === 'bmp') {
+                lastResult = { filename: `${fileName}.bmp`, mime: 'image/bmp', bytes: encodeBmp24(work) };
+                renderResultCard('mRes', `BMP ${work.width}×${work.height}`);
+                return showToast('¡Imagen BMP lista!');
             }
-
-            if (act === 'ico') {
-                const icoCanvas = document.createElement('canvas');
-                icoCanvas.width = 256; icoCanvas.height = 256;
-                const ictx = icoCanvas.getContext('2d');
-                const s = Math.min(256 / work.width, 256 / work.height);
-                const dw = work.width * s, dh = work.height * s;
-                ictx.drawImage(work, (256 - dw) / 2, (256 - dh) / 2, dw, dh);
-                const pngUrl = icoCanvas.toDataURL('image/png');
-                const pngBytes = Uint8Array.from(atob(pngUrl.split(',')[1]), c => c.charCodeAt(0));
-                const ico = new Uint8Array(22 + pngBytes.length);
-                const dv = new DataView(ico.buffer);
-                dv.setUint16(0, 0, true); dv.setUint16(2, 1, true); dv.setUint16(4, 1, true);
-                ico[6] = 0; ico[7] = 0; ico[8] = 0; ico[9] = 0;
-                dv.setUint16(10, 1, true); dv.setUint16(12, 32, true);
-                dv.setUint32(14, pngBytes.length, true); dv.setUint32(18, 22, true);
-                ico.set(pngBytes, 22);
-                lastResult = { filename: `${fileName}.ico`, mime: 'image/x-icon', bytes: ico };
-                renderResultCard('mRes', 'Icono .ICO 256×256');
-                return showToast('¡Icono .ICO listo!');
-            }
-
-            const mime = act === 'jpg' ? 'image/jpeg' : act === 'webp' ? 'image/webp' : 'image/png';
-            const url = work.toDataURL(mime, 0.92);
+            const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
+            const url = work.toDataURL(mime, q);
             const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
-            lastResult = { filename: `${fileName}.${act}`, mime, bytes };
-            renderResultCard('mRes', `Imagen ${act.toUpperCase()}`);
+            lastResult = { filename: `${fileName}.${fmt}`, mime, bytes };
+            renderResultCard('mRes', `${fmt.toUpperCase()} ${work.width}×${work.height}`);
             showToast('¡Imagen convertida!');
         };
     }
 
-    // 8. CONECTAR A PC (SERVIDOR LAN)
+    // 10. QUITAR FONDO (CON SELECTOR TÁCTIL DE COLOR)
+    function renderRemoveBg(header) {
+        let imgBitmap = null, fileName = 'recorte', pickedRgb = null;
+        workspaceEl.innerHTML = `${header}
+            <div class="m-panel">
+                <h2>Quitar Fondo</h2>
+                <p class="m-panel-desc">Toca cualquier zona de la imagen para elegir el color del fondo (o usa la esquina automática) y genera un PNG transparente.</p>
+                <input type="file" id="mFileIn" accept="image/*" hidden>
+                <button type="button" class="m-pick-btn" id="mPickBtn">+ Elegir imagen</button>
+                <canvas id="mPreviewCanvas" class="m-canvas-preview" style="display:none;"></canvas>
+                <div class="m-field" style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:0.82rem;color:var(--muted);">Color a eliminar:</span>
+                    <span id="mColorSwatch" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#ffffff;display:inline-block;"></span>
+                </div>
+                <div class="m-field">
+                    <label for="mTol">Tolerancia: <span id="mTolVal">30</span></label>
+                    <input type="range" id="mTol" min="5" max="100" value="30">
+                </div>
+                <button type="button" class="m-primary-btn" id="mRunBtn">Quitar fondo y generar PNG</button>
+                <div id="mRes"></div>
+            </div>`;
+        bindBack();
+        const fileIn = document.getElementById('mFileIn');
+        const canvas = document.getElementById('mPreviewCanvas');
+        const swatch = document.getElementById('mColorSwatch');
+        document.getElementById('mTol').oninput = (e) => { document.getElementById('mTolVal').textContent = e.target.value; };
+        document.getElementById('mPickBtn').onclick = () => fileIn.click();
+
+        fileIn.onchange = async () => {
+            const f = fileIn.files?.[0];
+            if (!f) return;
+            fileName = f.name.replace(/\.[^.]+$/, '');
+            imgBitmap = await createImageBitmap(f);
+            canvas.width = imgBitmap.width; canvas.height = imgBitmap.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(imgBitmap, 0, 0);
+            const p = ctx.getImageData(0, 0, 1, 1).data;
+            pickedRgb = [p[0], p[1], p[2]];
+            swatch.style.background = `rgb(${p[0]},${p[1]},${p[2]})`;
+            canvas.style.display = 'block';
+        };
+
+        canvas.onclick = (ev) => {
+            if (!imgBitmap) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.max(0, Math.min(canvas.width - 1, Math.floor(((ev.clientX - rect.left) / rect.width) * canvas.width)));
+            const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(((ev.clientY - rect.top) / rect.height) * canvas.height)));
+            const tmp = document.createElement('canvas');
+            tmp.width = imgBitmap.width; tmp.height = imgBitmap.height;
+            const tctx = tmp.getContext('2d');
+            tctx.drawImage(imgBitmap, 0, 0);
+            const p = tctx.getImageData(x, y, 1, 1).data;
+            pickedRgb = [p[0], p[1], p[2]];
+            swatch.style.background = `rgb(${p[0]},${p[1]},${p[2]})`;
+            showToast('Color de fondo seleccionado');
+        };
+
+        document.getElementById('mRunBtn').onclick = () => {
+            if (!imgBitmap) return showToast('Elige una imagen primero.');
+            const work = document.createElement('canvas');
+            work.width = imgBitmap.width; work.height = imgBitmap.height;
+            const ctx = work.getContext('2d');
+            ctx.drawImage(imgBitmap, 0, 0);
+            const imgData = ctx.getImageData(0, 0, work.width, work.height);
+            const d = imgData.data;
+            const [r0, g0, b0] = pickedRgb || [d[0], d[1], d[2]];
+            const tol = Number(document.getElementById('mTol').value) * 2.5;
+            for (let i = 0; i < d.length; i += 4) {
+                const dist = Math.hypot(d[i] - r0, d[i + 1] - g0, d[i + 2] - b0);
+                if (dist < tol) d[i + 3] = 0;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(work, 0, 0);
+            const pngUrl = work.toDataURL('image/png');
+            const bytes = Uint8Array.from(atob(pngUrl.split(',')[1]), c => c.charCodeAt(0));
+            lastResult = { filename: `${fileName}_transparente.png`, mime: 'image/png', bytes };
+            renderResultCard('mRes', 'PNG transparente generado');
+            showToast('¡Fondo eliminado!');
+        };
+    }
+
+    // 11-14. VIDEO Y MÚSICA (YOUTUBE, TIKTOK, INSTAGRAM, FACEBOOK VÍA SERVIDOR PC/LAN)
+    function renderMedia(header, platform) {
+        const titles = {
+            youtube: 'Video y música (YouTube / Redes)',
+            tiktok: 'TikTok sin marca de agua',
+            instagram: 'Videos de Instagram',
+            facebook: 'Videos de Facebook',
+        };
+        const savedUrl = localStorage.getItem('documorph_lan_url') || '';
+        const sessionId = localStorage.getItem('documorph_lan_sid') || ('mob_' + Math.random().toString(16).slice(2, 18));
+        localStorage.setItem('documorph_lan_sid', sessionId);
+
+        workspaceEl.innerHTML = `${header}
+            <div class="m-panel">
+                <h2>${escapeHtml(titles[platform] || 'Video y música')}</h2>
+                <p class="m-panel-desc">Pega el enlace HTTPS del video público. Esta función usa tu servidor DocuMorph Pro (PC en red Wi-Fi o Render) para procesar MP4 / MP3 con yt-dlp y FFmpeg.</p>
+
+                <div class="m-field">
+                    <label for="mMediaServer">Servidor DocuMorph Pro (PC LAN o Render)</label>
+                    <input id="mMediaServer" type="url" value="${escapeHtml(savedUrl)}" placeholder="http://192.168.1.50:8000">
+                </div>
+                <div class="m-field">
+                    <label for="mMediaUrl">Enlace del video</label>
+                    <input id="mMediaUrl" type="url" placeholder="https://...">
+                </div>
+                ${platform === 'youtube' ? `
+                <div class="m-field">
+                    <label for="mMediaFmt">Formato</label>
+                    <select id="mMediaFmt">
+                        <option value="mp4" selected>Video MP4</option>
+                        <option value="mp3">Audio MP3 (192 kbps + carátula)</option>
+                    </select>
+                </div>
+                <div class="m-field" id="mMediaQualWrap">
+                    <label for="mMediaQual">Calidad máxima</label>
+                    <select id="mMediaQual"><option value="720" selected>HD 720p</option><option value="1080">Full HD 1080p</option></select>
+                </div>` : ''}
+                <button type="button" class="m-primary-btn" id="mMediaGoBtn">Preparar y descargar</button>
+                <div id="mMediaStatus" class="m-panel-desc" style="margin-top:12px;"></div>
+            </div>`;
+        bindBack();
+
+        const fmtEl = document.getElementById('mMediaFmt');
+        if (fmtEl) {
+            fmtEl.onchange = () => {
+                const qw = document.getElementById('mMediaQualWrap');
+                if (qw) qw.style.display = fmtEl.value === 'mp3' ? 'none' : 'block';
+            };
+        }
+
+        async function serverRequest(url, method, bodyObj) {
+            const bodyJson = bodyObj ? JSON.stringify(bodyObj) : '';
+            if (window.AndroidBridge && window.AndroidBridge.lanJsonRequest) {
+                const raw = window.AndroidBridge.lanJsonRequest(url, method, bodyJson, sessionId);
+                return JSON.parse(raw);
+            }
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
+                body: bodyJson || undefined,
+            });
+            return { ok: res.ok, status: res.status, body: await res.text() };
+        }
+
+        document.getElementById('mMediaGoBtn').onclick = async () => {
+            const base = (document.getElementById('mMediaServer').value || '').trim().replace(/\/+$/, '');
+            const videoUrl = (document.getElementById('mMediaUrl').value || '').trim();
+            const statusEl = document.getElementById('mMediaStatus');
+            const btn = document.getElementById('mMediaGoBtn');
+
+            if (!/^https?:\/\/.+/.test(base)) {
+                return showToast('Escribe la dirección de tu PC (abre DocuMorph Pro en tu PC con --lan).');
+            }
+            if (!/^https:\/\/.+/.test(videoUrl)) {
+                return showToast('Pega un enlace HTTPS válido.');
+            }
+            localStorage.setItem('documorph_lan_url', base);
+            btn.disabled = true; btn.textContent = 'Procesando en servidor...';
+            statusEl.textContent = 'Enviando enlace al servidor...';
+
+            try {
+                const format = fmtEl ? fmtEl.value : 'mp4';
+                const quality = Number(document.getElementById('mMediaQual')?.value || 720);
+                const startRes = await serverRequest(`${base}/api/media/jobs`, 'POST', { url: videoUrl, format, quality });
+                if (!startRes.ok) {
+                    const err = (() => { try { return JSON.parse(startRes.body); } catch { return {}; } })();
+                    throw new Error(err.detail || startRes.error || `Error ${startRes.status}`);
+                }
+                const job = JSON.parse(startRes.body);
+                const jobId = job.id;
+
+                while (true) {
+                    await new Promise(r => setTimeout(r, 1200));
+                    const poll = await serverRequest(`${base}/api/media/jobs/${jobId}`, 'GET', null);
+                    if (!poll.ok) throw new Error('Se perdió la conexión con el servidor.');
+                    const st = JSON.parse(poll.body);
+                    statusEl.textContent = `${st.stage || 'Procesando'} (${st.progress || 0}%)`;
+                    if (st.state === 'done') {
+                        const dlUrl = `${base}${st.download_url}`;
+                        if (window.AndroidBridge && window.AndroidBridge.downloadRemoteFile) {
+                            const mime = format === 'mp3' ? 'audio/mpeg' : 'video/mp4';
+                            const dlRes = JSON.parse(window.AndroidBridge.downloadRemoteFile(dlUrl, st.filename || `media.${format}`, mime, sessionId));
+                            if (!dlRes.ok) throw new Error(dlRes.error || 'No se pudo descargar el archivo');
+                            statusEl.textContent = `Guardado en Descargas/DocuMorphPro/${dlRes.filename}`;
+                            showToast('¡Descarga completada!');
+                        } else {
+                            window.open(dlUrl, '_blank');
+                        }
+                        break;
+                    }
+                    if (st.state === 'error') {
+                        throw new Error(st.error || 'No se pudo descargar este video.');
+                    }
+                }
+            } catch (e) {
+                statusEl.textContent = e.message || 'Error de conexión';
+                showToast(e.message || 'No se pudo completar');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Preparar y descargar';
+            }
+        };
+    }
+
+    // 15. CONECTAR A PC (SERVIDOR LAN)
     function renderLanServer(header) {
         const savedUrl = localStorage.getItem('documorph_lan_url') || 'http://192.168.1.10:8000';
         workspaceEl.innerHTML = `${header}
             <div class="m-panel">
                 <h2>Conectar a tu PC (LAN)</h2>
-                <p class="m-panel-desc">Si tienes DocuMorph Pro abierto en tu computadora en la misma red Wi-Fi, puedes abrir su panel completo desde aquí (incluye pdf2docx y descarga de videos/MP3).</p>
+                <p class="m-panel-desc">Si ejecutas DocuMorph Pro en tu PC (con <code>run.py --lan</code>), guarda la IP aquí para descargar videos/MP3 o abrir el panel web completo desde el teléfono.</p>
                 <div class="m-field">
                     <label for="mLanUrl">Dirección del servidor</label>
                     <input id="mLanUrl" type="url" value="${escapeHtml(savedUrl)}" placeholder="http://192.168.1.10:8000">
                 </div>
-                <button type="button" class="m-primary-btn" id="mConnectLanBtn">Abrir servidor DocuMorph Pro</button>
+                <button type="button" class="m-primary-btn" id="mSaveLanBtn">Guardar servidor</button>
+                <button type="button" class="m-primary-btn" style="background:#334155;margin-top:8px;" id="mConnectLanBtn">Abrir panel web completo en navegador</button>
             </div>`;
         bindBack();
+        document.getElementById('mSaveLanBtn').onclick = () => {
+            const url = (document.getElementById('mLanUrl').value || '').trim().replace(/\/+$/, '');
+            if (!/^https?:\/\/.+/.test(url)) return showToast('Escribe una URL http:// o https:// válida');
+            localStorage.setItem('documorph_lan_url', url);
+            showToast('Servidor guardado para Video y música');
+        };
         document.getElementById('mConnectLanBtn').onclick = () => {
-            const url = (document.getElementById('mLanUrl').value || '').trim();
+            const url = (document.getElementById('mLanUrl').value || '').trim().replace(/\/+$/, '');
             if (!/^https?:\/\/.+/.test(url)) return showToast('Escribe una URL http:// o https:// válida');
             localStorage.setItem('documorph_lan_url', url);
             window.location.href = url;

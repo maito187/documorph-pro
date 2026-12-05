@@ -9,24 +9,34 @@ if (-not (Test-Path (Join-Path $DistDir "DocuMorphPro.exe"))) {
 
 New-Item -ItemType Directory -Force -Path $ArtifactsDir | Out-Null
 
-$PortableZip = Join-Path $ArtifactsDir "DocuMorphPro-Portable.zip"
-if (Test-Path $PortableZip) { Remove-Item $PortableZip -Force }
+$StageDir = Join-Path $env:TEMP ("DocuMorphStage_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
 
-Write-Host "[package] Creando $PortableZip ..." -ForegroundColor Cyan
-Compress-Archive -Path $DistDir -DestinationPath $PortableZip -CompressionLevel Optimal
-
-$InnoCandidates = @(
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
-)
-$InnoPath = $InnoCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if ($InnoPath) {
-    Write-Host "[package] Compilando instalador con Inno Setup 6 ($InnoPath)..." -ForegroundColor Cyan
-    & $InnoPath "/O$ArtifactsDir" "/FDocuMorphPro-Setup" (Join-Path $Root "installer\DocuMorphPro.iss")
-    if ($LASTEXITCODE -ne 0) { throw "ISCC fallo." }
-} else {
-    Write-Host "[package] Inno Setup 6 no detectado; se omite el instalador .exe local." -ForegroundColor Yellow
+try {
+    $InnoCandidates = @(
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+    )
+    $InnoPath = $InnoCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($InnoPath) {
+        Write-Host "[package] Compilando instalador con Inno Setup 6 ($InnoPath)..." -ForegroundColor Cyan
+        & $InnoPath "/O$StageDir" "/FDocuMorphPro-Setup" (Join-Path $Root "installer\DocuMorphPro.iss")
+        if ($LASTEXITCODE -ne 0) { throw "ISCC fallo." }
+        $SetupTarget = Join-Path $ArtifactsDir "DocuMorphPro-Setup.exe"
+        Copy-Item (Join-Path $StageDir "DocuMorphPro-Setup.exe") $SetupTarget -Force
+    } else {
+        Write-Host "[package] Inno Setup 6 no detectado; creando paquete portable ZIP..." -ForegroundColor Yellow
+        $PortableStage = Join-Path $StageDir "DocuMorphPro-Portable.zip"
+        $DistParent = Split-Path -Parent $DistDir
+        & tar.exe -a -c -f $PortableStage -C $DistParent "DocuMorphPro"
+        if ($LASTEXITCODE -ne 0) {
+            Compress-Archive -Path $DistDir -DestinationPath $PortableStage -CompressionLevel Optimal
+        }
+        Copy-Item $PortableStage (Join-Path $ArtifactsDir "DocuMorphPro-Portable.zip") -Force
+    }
+} finally {
+    if (Test-Path $StageDir) { Remove-Item $StageDir -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 $HashesFile = Join-Path $ArtifactsDir "SHA256SUMS.txt"

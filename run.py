@@ -114,13 +114,14 @@ def get_app_icon():
     return next((path for path in candidates if os.path.isfile(path)), None)
 
 
-def start_server_thread(port):
+def start_server_thread(port, host=None):
     import uvicorn
     from app.main import app
 
+    bind_host = host or ("0.0.0.0" if "--lan" in sys.argv else "127.0.0.1")
     config = uvicorn.Config(
         app=app,
-        host="127.0.0.1",
+        host=bind_host,
         port=port,
         loop="asyncio",
         http="h11",
