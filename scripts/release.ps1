@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$Version,
@@ -24,9 +24,10 @@ try {
         -replace 'versionCode = \d+', "versionCode = $versionCode" `
         -replace 'versionName = "\d+\.\d+\.\d+"', "versionName = `"$Version`"" | Set-Content "android\app\build.gradle.kts" -NoNewline -Encoding UTF8
     (Get-Content "app\static\index.html" -Raw) -replace '<span class="update-label">v\d+\.\d+\.\d+</span>', "<span class=`"update-label`">v$Version</span>" | Set-Content "app\static\index.html" -NoNewline -Encoding UTF8
-    (Get-Content "android\app\src\main\assets\www\index.html" -Raw) -replace 'Offline Android · v\d+\.\d+\.\d+', "Offline Android · v$Version" | Set-Content "android\app\src\main\assets\www\index.html" -NoNewline -Encoding UTF8
+    (Get-Content "android\app\src\main\assets\www\index.html" -Raw) -replace '(?:Offline )?Android · v\d+\.\d+\.\d+', "Android · v$Version" | Set-Content "android\app\src\main\assets\www\index.html" -NoNewline -Encoding UTF8
     (Get-Content "README.md" -Raw) -replace 'version-\d+\.\d+\.\d+-0078ff', "version-$Version-0078ff" -replace 'Versión \d+\.\d+\.\d+', "Versión $Version" | Set-Content "README.md" -NoNewline -Encoding UTF8
 
+    if (Test-Path "dist\DocuMorphPro") { Remove-Item "dist\DocuMorphPro" -Recurse -Force -ErrorAction SilentlyContinue }
     Write-Host "[2/5] Compilando versión Windows y ejecutando pruebas..." -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot "build.ps1")
 
@@ -60,6 +61,9 @@ try {
     if (-not (Test-Path $setupOut)) { throw "Falta $setupOut." }
 
     Write-Host "[4/5] Subiendo commit y tag v$Version a GitHub..." -ForegroundColor Cyan
+    New-Item -ItemType Directory -Force -Path "uploads", "converted_files" | Out-Null
+    Set-Content -Path "uploads\.gitkeep" -Value "" -NoNewline
+    Set-Content -Path "converted_files\.gitkeep" -Value "" -NoNewline
     git add -A
     git commit -m "Release v$Version - $Message"
     git push origin main
