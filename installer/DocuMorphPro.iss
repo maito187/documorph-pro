@@ -1,5 +1,5 @@
 #define MyAppName "DocuMorph Pro"
-#define MyAppVersion "2.0.5"
+#define MyAppVersion "2.0.6"
 #define MyAppExeName "DocuMorphPro.exe"
 
 [Setup]
@@ -31,8 +31,8 @@ RestartApplications=no
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
 SetupLogging=yes
-VersionInfoVersion=2.0.5.0
-VersionInfoProductVersion=2.0.5.0
+VersionInfoVersion=2.0.6.0
+VersionInfoProductVersion=2.0.6.0
 VersionInfoProductName=DocuMorph Pro
 VersionInfoDescription=Instalador de DocuMorph Pro
 VersionInfoCompany=DocuMorph Pro
